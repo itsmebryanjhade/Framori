@@ -335,24 +335,32 @@ function setLoading(on) {
     if (on) prepareBtn.disabled = true; // updateReviewStatus re-enables it
 }
 
+const photoQueue = []; // supported files waiting to load; a drop during a load joins the running one
+let loadNotes = []; // skipped-file notes for the running load, shown when it ends
+
 async function addPhotos(files) {
-    if (loadingPhotos) return;
-    const status = stepper.current() === 'review' ? reviewStatus : photosStatus;
-    const notes = files.filter(file => !isSupportedPhoto(file))
-        .map(file => `${file.name} was skipped because it is not a JPG, PNG or WebP photo.`);
-    const supported = files.filter(isSupportedPhoto);
-    const slots = MAX_PHOTOS - photos.length;
-    if (supported.length > slots) {
-        notes.push(`${plural(supported.length - slots, 'photo')} not added because the limit is ${MAX_PHOTOS}.`);
+    for (const file of files) {
+        if (isSupportedPhoto(file)) photoQueue.push(file);
+        else loadNotes.push(`${file.name} was skipped because it is not a JPG, PNG or WebP photo.`);
     }
-    const toLoad = supported.slice(0, slots);
+    if (loadingPhotos) return; // the running load picks up the new files
+    const status = stepper.current() === 'review' ? reviewStatus : photosStatus;
 
     setLoading(true);
     let added = 0;
-    for (const [index, file] of toLoad.entries()) {
-        setStatus(status, `Loading ${index + 1} of ${toLoad.length}…`);
+    let started = 0;
+    let overLimit = 0;
+    while (photoQueue.length) {
+        const file = photoQueue.shift();
+        if (photos.length >= MAX_PHOTOS) {
+            overLimit += 1;
+            continue;
+        }
+        started += 1;
+        const remaining = Math.min(photoQueue.length, MAX_PHOTOS - photos.length - 1);
+        setStatus(status, `Loading ${started} of ${started + remaining}…`);
         if (file.size > MAX_PHOTO_BYTES) {
-            notes.push(`${file.name} was skipped because it is larger than 50 MB.`);
+            loadNotes.push(`${file.name} was skipped because it is larger than 50 MB.`);
             continue;
         }
         try {
@@ -360,13 +368,15 @@ async function addPhotos(files) {
             photos.push({ id: nextPhotoId++, file, ...loaded, edit: defaultEdit(), selected: false });
             added += 1;
         } catch {
-            notes.push(`${file.name} could not be loaded.`);
+            loadNotes.push(`${file.name} could not be loaded.`);
         }
     }
+    if (overLimit) loadNotes.push(`${plural(overLimit, 'photo')} not added because the limit is ${MAX_PHOTOS}.`);
     setLoading(false);
     setStatus(status, '');
     if (added) batch.markChanged();
-    reviewNote = notes.join(' ');
+    reviewNote = loadNotes.join(' ');
+    loadNotes = [];
 
     if (!photos.length) setStatus(photosStatus, reviewNote || 'No photos were added.', 'error');
     else if (stepper.current() === 'photos') stepper.go('review');
