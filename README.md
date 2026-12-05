@@ -16,21 +16,23 @@ Built and designed by **Bryan Jhade Ebuan**.
 
 ## Use it
 
-Open `index.html` directly in a modern browser, or serve the folder with any static web server. An internet connection is required to load JSZip from cdnjs before ZIP export can work.
+Open the site and choose **Start framing**.
 
-1. Add a transparent PNG frame for one or both orientations.
-2. Add JPG or PNG photos.
-3. Review the automatic matches and adjust any crop.
-4. Choose the export settings and download the ZIP.
+1. **Frames:** pick or add a transparent PNG frame. Framori remembers it on this device.
+2. **Photos:** choose up to 100 photos, review the automatic matches, and adjust any crop.
+3. **Done:** save to your gallery, send to Messenger, or download a ZIP. JSZip is loaded from cdnjs on the tool page for ZIP export.
 
 ## Development
 
 The project intentionally has no framework, build dependency, account system, or server. Node.js is only used for release checks and assembling the deployment folder.
 
 ```text
+npm test
 npm run check
 npm run build
 ```
+
+Serve locally with `python -m http.server 8765` and open `http://localhost:8765/`. The tool page uses ES modules, so it will not run from a `file://` URL.
 
 `npm run check` validates the JavaScript, HTML IDs, brand references, and required release files. `npm run build` creates a clean `dist/` folder for static hosting.
 

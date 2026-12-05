@@ -5,7 +5,6 @@ const projectRoot = new URL('../', import.meta.url);
 const publicFiles = [
     'index.html',
     'style.css',
-    'script.js',
     'site.webmanifest',
     'robots.txt',
     'sitemap.xml',

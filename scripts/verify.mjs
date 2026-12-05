@@ -8,7 +8,6 @@ const frameModules = ['output', 'frames', 'platform', 'steps', 'batch', 'render'
 const requiredFiles = [
     'index.html',
     'style.css',
-    'script.js',
     'frame/index.html',
     'frame/frame.css',
     ...frameModules,
@@ -35,14 +34,13 @@ const read = file => readFile(new URL(file, projectRoot), 'utf8').catch(() => ''
 
 const html = await read('index.html');
 const css = await read('style.css');
-const javascript = await read('script.js');
 const frameHtml = await read('frame/index.html');
 const frameCss = await read('frame/frame.css');
 const frameScriptFiles = (await readdir(new URL('frame/js/', projectRoot)).catch(() => []))
     .filter(name => name.endsWith('.js'))
     .map(name => `frame/js/${name}`);
 const frameJavascript = (await Promise.all(frameScriptFiles.map(read))).join('\n');
-const combined = [html, css, javascript, frameHtml, frameCss, frameJavascript].join('\n');
+const combined = [html, css, frameHtml, frameCss, frameJavascript].join('\n');
 
 for (const legacyName of ['FrameBatch', 'framebatch', 'FRAMEBATCH', 'HD Layout', 'LucasAnd', 'layout-generator']) {
     if (combined.includes(legacyName)) failures.push(`Legacy brand reference remains: ${legacyName}`);
@@ -56,6 +54,11 @@ for (const requiredText of ['noindex', 'type="module"']) {
     if (!frameHtml.includes(requiredText)) failures.push(`frame/index.html is missing: ${requiredText}`);
 }
 
+for (const forbidden of ['script.js', 'jszip']) {
+    if (html.toLowerCase().includes(forbidden)) failures.push(`landing page references ${forbidden}`);
+}
+if (!html.includes('href="frame/"')) failures.push('landing page does not link to frame/');
+
 function checkIds(page, pageHtml, pageJavascript) {
     const ids = [...pageHtml.matchAll(/\bid=["']([^"']+)["']/g)].map(match => match[1]);
     const duplicateIds = [...new Set(ids.filter((id, index) => ids.indexOf(id) !== index))];
@@ -67,8 +70,7 @@ function checkIds(page, pageHtml, pageJavascript) {
     return ids.length;
 }
 
-// index.html keeps its script.js check until Task 10 removes the old workspace.
-const idCount = checkIds('index.html', html, javascript) + checkIds('frame/index.html', frameHtml, frameJavascript);
+const idCount = checkIds('index.html', html, '') + checkIds('frame/index.html', frameHtml, frameJavascript);
 
 for (const [file, source] of [['style.css', css], ['frame/frame.css', frameCss]]) {
     const withoutComments = source.replace(/\/\*[\s\S]*?\*\//g, '');
@@ -77,7 +79,7 @@ for (const [file, source] of [['style.css', css], ['frame/frame.css', frameCss]]
     if (openingBraces !== closingBraces) failures.push(`${file}: CSS braces are unbalanced: ${openingBraces} opening, ${closingBraces} closing`);
 }
 
-for (const file of ['script.js', ...frameScriptFiles]) {
+for (const file of frameScriptFiles) {
     const syntaxCheck = spawnSync(process.execPath, ['--check', fileURLToPath(new URL(file, projectRoot))], { encoding: 'utf8' });
     if (syntaxCheck.status !== 0) failures.push(`JavaScript syntax check failed for ${file}:\n${syntaxCheck.stderr.trim()}`);
 }
@@ -87,4 +89,4 @@ if (failures.length) {
     process.exit(1);
 }
 
-console.log(`Framori verification passed: ${idCount} unique HTML IDs on 2 pages, ${requiredFiles.length} required files and ${frameScriptFiles.length + 1} scripts checked.`);
+console.log(`Framori verification passed: ${idCount} unique HTML IDs on 2 pages, ${requiredFiles.length} required files and ${frameScriptFiles.length} scripts checked.`);
