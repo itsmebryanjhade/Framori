@@ -3,8 +3,7 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 const projectRoot = new URL('../', import.meta.url);
-// Task 9 adds export.js here.
-const frameModules = ['output', 'frames', 'platform', 'steps', 'batch', 'render', 'frame-store', 'app']
+const frameModules = ['output', 'frames', 'platform', 'steps', 'batch', 'render', 'frame-store', 'export', 'app']
     .map(name => `frame/js/${name}.js`);
 const requiredFiles = [
     'index.html',

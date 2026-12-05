@@ -89,6 +89,7 @@
                 <button type="button" class="button button-secondary add-more" id="add-more">+ Add more photos</button>
             </div>
             <div class="step-action">
+                <progress id="prepare-progress" max="1" value="0" aria-label="Preparing photos" hidden></progress>
                 <button type="button" class="button button-primary" id="prepare-btn" disabled>Prepare photos</button>
             </div>
         </section>
@@ -97,6 +98,15 @@
             <div class="step-card">
                 <h2 id="done-title" tabindex="-1">Your photos are ready</h2>
                 <p class="step-lead">Save them to your gallery or send them.</p>
+                <div class="finish-actions">
+                    <button type="button" class="button button-primary" id="finish-primary"></button>
+                    <button type="button" class="button button-secondary" id="finish-secondary"></button>
+                </div>
+                <p class="upload-status" id="done-status" role="status" aria-live="polite"></p>
+                <div class="done-more">
+                    <button type="button" class="button button-secondary" id="frame-more">Frame more photos</button>
+                    <button type="button" class="link-button" id="start-over">Start over</button>
+                </div>
             </div>
         </section>
     </main>

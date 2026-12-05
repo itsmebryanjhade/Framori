@@ -1,10 +1,11 @@
 import { orientationOf, shapeLabel, frameIdFor, selectionReady, missingOrientations } from './frames.js';
-import { detectPlatform } from './platform.js';
+import { detectPlatform, finishOptions, actionLabel, runShare } from './platform.js';
 import { STEPS, createStepper } from './steps.js';
 import { openFrameStore } from './frame-store.js';
 import { loadFrameImage, hasTransparency, loadPhoto, drawComposite } from './render.js';
 import { createBatchState } from './batch.js';
-import { MAX_FRAME_BYTES, MAX_PHOTOS, MAX_PHOTO_BYTES, defaultEdit } from './output.js';
+import { MAX_FRAME_BYTES, MAX_PHOTOS, MAX_PHOTO_BYTES, defaultEdit, safeZipName } from './output.js';
+import { prepareBatch, downloadEach, downloadZip } from './export.js';
 
 const NOT_SAVED = "Frames can't be saved on this device. They'll work until you close this tab.";
 const DAY_MS = 86_400_000;
@@ -29,11 +30,19 @@ const reviewStatus = document.getElementById('review-status');
 const photoCardTemplate = document.getElementById('photo-card-template');
 const addMore = document.getElementById('add-more');
 const prepareBtn = document.getElementById('prepare-btn');
+const prepareProgress = document.getElementById('prepare-progress');
 const settingsBtn = document.getElementById('settings-btn');
 const settingsDialog = document.getElementById('settings-dialog');
+const exportResolution = document.getElementById('export-resolution');
 const exportFormat = document.getElementById('export-format');
 const exportQuality = document.getElementById('export-quality');
 const qualityValue = document.getElementById('quality-value');
+const namingPattern = document.getElementById('naming-pattern');
+const zipNameInput = document.getElementById('zip-name');
+const doneTitle = document.getElementById('done-title');
+const doneStatus = document.getElementById('done-status');
+const finishPrimary = document.getElementById('finish-primary');
+const finishSecondary = document.getElementById('finish-secondary');
 const photoEditor = document.getElementById('photo-editor');
 const editorCanvas = document.getElementById('editor-canvas');
 const editorFileName = document.getElementById('editor-file-name');
@@ -55,13 +64,25 @@ const photos = []; // PhotoItem[], in the order they were added
 let nextPhotoId = 1;
 let loadingPhotos = false;
 let reviewNote = ''; // skipped-file notes from the last load, shown after the review summary
+let preparing = false;
+let preparedFiles = []; // encoded File[] from the last Prepare; the only full-size output kept
 
 // ---- Steps ----
 
 let focusOnStep = false; // the first screen keeps the browser's normal load focus
 
 function showStep(step) {
+    if (preparing) {
+        if (step !== 'review') history.forward(); // Back is ignored until the batch is ready
+        setStatus(reviewStatus, 'Preparing… please wait');
+        return;
+    }
     // Forward or a reload can land on a step whose inputs are gone; replace that entry with the right step.
+    // Done never shows files older than the current photos and settings.
+    if (step === 'done' && (!preparedFiles.length || batch.isStale())) {
+        stepper.start('review');
+        return;
+    }
     if ((step === 'photos' || step === 'review') && !selectionReady(selection)) {
         stepper.start('frames');
         return;
@@ -501,6 +522,122 @@ function removePhoto(photo, card) {
     (next?.querySelector('.photo-remove') ?? addMore).focus();
 }
 
+// ---- Prepare and finish ----
+
+async function frameFor(item) {
+    const frame = selectedFrame(item.orientation);
+    const image = await frameImage(frame);
+    if (!image) throw new Error('The frame could not be decoded.'); // never save a photo without its frame
+    return { image, width: frame.width, height: frame.height };
+}
+
+function setPreparing(on) {
+    preparing = on;
+    prepareBtn.disabled = on;
+    prepareProgress.hidden = !on;
+    prepareProgress.value = 0;
+    for (const element of [reviewGrid, addMore, settingsBtn]) element.inert = on;
+}
+
+async function prepare() {
+    if (preparing) return;
+    const token = batch.beginPrepare();
+    preparedFiles = []; // let the old files go before rendering new ones
+    setPreparing(true);
+    setStatus(reviewStatus, 'Preparing… please wait');
+    const settings = {
+        resolution: exportResolution.value,
+        format: exportFormat.value,
+        quality: Number(exportQuality.value) / 100,
+        naming: namingPattern.value,
+    };
+    const { files, failures } = await prepareBatch([...photos], frameFor, settings, (done, total) => {
+        prepareProgress.value = done / total;
+        prepareBtn.textContent = `Preparing ${done} of ${total}…`;
+    });
+    setPreparing(false);
+    prepareBtn.textContent = `Prepare ${plural(photos.length, 'photo')}`;
+    const failNote = failures.length ? `${failures.length} couldn't be framed: ${failures.join(', ')}.` : '';
+    if (!files.length) {
+        setStatus(reviewStatus, failNote, 'error');
+        return;
+    }
+    preparedFiles = files;
+    batch.markPrepared(token);
+    doneTitle.textContent = `${plural(files.length, 'photo')} ready`;
+    setStatus(doneStatus, failNote, failures.length ? 'warning' : '');
+    const { primary, secondary } = finishOptions({
+        os: platform.os,
+        canShareFiles: Boolean(navigator.canShare?.({ files: [files[0]] })),
+    });
+    for (const [button, action] of [[finishPrimary, primary], [finishSecondary, secondary]]) {
+        button.dataset.action = action;
+        button.textContent = actionLabel(action, files.length, platform.os);
+    }
+    stepper.go('done');
+}
+
+// Without the ZIP library every photo is still saved, one file each.
+async function saveZip(files) {
+    try {
+        await downloadZip(files, safeZipName(zipNameInput.value));
+    } catch (error) {
+        setStatus(doneStatus, `${error.message} The photos were downloaded one by one instead.`, 'warning');
+        await downloadEach(files);
+    }
+}
+
+let finishing = false; // a second tap while the share sheet is open would fail and trigger downloads
+
+async function finish(action) {
+    if (finishing) return;
+    finishing = true;
+    const files = preparedFiles;
+    try {
+        const share = action === 'save-photos' || action === 'send';
+        const result = share ? await runShare(navigator, files, 'Framori photos') : null;
+        if (result === 'cancelled') return;
+        setStatus(doneStatus, '');
+        if (result === 'failed') {
+            setStatus(doneStatus, "Sharing didn't work here, so the photos were downloaded instead.", 'warning');
+            await (platform.os === 'ios' ? saveZip(files) : downloadEach(files));
+        } else if (action === 'zip') {
+            await saveZip(files);
+        } else if (!share) {
+            await downloadEach(files);
+        }
+        batch.markSaved();
+        if (!doneStatus.textContent) setStatus(doneStatus, 'Done.');
+    } finally {
+        finishing = false;
+    }
+}
+
+function clearPhotos() {
+    for (const photo of photos) photo.preview.close();
+    photos.length = 0;
+    preparedFiles = [];
+    reviewNote = '';
+    setStatus(photosStatus, '');
+    batch.markChanged();
+}
+
+function initFinish() {
+    prepareBtn.addEventListener('click', prepare);
+    for (const button of [finishPrimary, finishSecondary]) {
+        button.addEventListener('click', () => finish(button.dataset.action));
+    }
+    document.getElementById('frame-more').addEventListener('click', () => {
+        clearPhotos();
+        batch.markSaved();
+        stepper.go('photos');
+    });
+    document.getElementById('start-over').addEventListener('click', () => {
+        clearPhotos();
+        stepper.go('frames');
+    });
+}
+
 // ---- Crop editor ----
 
 let editorPhoto = null;
@@ -662,4 +799,5 @@ initFramesStep();
 initPhotosStep();
 initEditor();
 initSettings();
+initFinish();
 stepper.start('frames');

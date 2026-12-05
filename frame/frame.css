@@ -438,12 +438,16 @@
     color: #a15c00;
 }
 
-/* Copied from style.css for Task 9's prepare progress. */
+/* Prepare progress: a full-width row above the Prepare button. */
+#step-review .step-action {
+    flex-wrap: wrap;
+}
+
 progress {
     display: block;
-    width: calc(100% - 96px);
+    width: 100%;
     height: 8px;
-    margin: 10px 48px 0;
+    margin: 0 0 12px;
     overflow: hidden;
     border: 0;
     border-radius: 999px;
@@ -463,6 +467,28 @@ progress::-webkit-progress-value {
 progress::-moz-progress-bar {
     border-radius: 999px;
     background: linear-gradient(90deg, var(--coral), var(--violet));
+}
+
+/* ---- Done step ---- */
+
+.finish-actions {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 10px;
+}
+
+.done-more {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 20px;
+    margin-top: 20px;
+    padding-top: 20px;
+    border-top: 1px solid var(--line);
+}
+
+.done-more .link-button {
+    min-height: 44px;
 }
 
 /* ---- Review step ---- */
@@ -948,11 +974,6 @@ progress::-moz-progress-bar {
 @media (max-width: 760px) {
     .drop-hint {
         display: none;
-    }
-
-    progress {
-        width: calc(100% - 48px);
-        margin-inline: 24px;
     }
 
     .editor-body {

@@ -1,0 +1,61 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>export check</title>
+<pre id="out"></pre>
+<script type="module">
+const out = document.getElementById('out');
+const log = (line) => { out.textContent += line + '\n'; };
+let failed = false;
+const check = (name, ok) => { if (!ok) failed = true; log((ok ? 'PASS ' : 'FAIL ') + name); };
+
+const canvasBlob = (w, h, paint, type) => {
+  const c = document.createElement('canvas');
+  c.width = w; c.height = h;
+  paint(c.getContext('2d'), w, h);
+  return new Promise((res) => c.toBlob(res, type, 0.9));
+};
+
+try {
+  const { prepareBatch, downloadZip } = await import('../../frame/js/export.js');
+  const { loadPhoto, loadFrameImage } = await import('../../frame/js/render.js');
+  const { defaultEdit } = await import('../../frame/js/output.js');
+
+  const photoBlob = await canvasBlob(800, 600, (g, w, h) => { g.fillStyle = '#2060c0'; g.fillRect(0, 0, w, h); }, 'image/jpeg');
+  const frameBlob = await canvasBlob(400, 300, (g, w, h) => {
+    g.fillStyle = '#800080'; g.fillRect(0, 0, w, h); g.clearRect(20, 20, w - 40, h - 40);
+  }, 'image/png');
+  const frame = await loadFrameImage(frameBlob);
+  const item = async (name) => {
+    const file = new File([photoBlob], name, { type: 'image/jpeg' });
+    return { file, ...(await loadPhoto(file)), edit: defaultEdit() };
+  };
+  const settings = { resolution: 'social', format: 'jpeg', quality: 0.9, naming: 'original' };
+
+  const progress = [];
+  const result = await prepareBatch(
+    [await item('a.jpg'), await item('a.jpg'), await item('b.png')],
+    () => frame, settings, (done, total) => progress.push([done, total]));
+  check('3 files named in grid order',
+    JSON.stringify(result.files.map(f => f.name)) === JSON.stringify(['a_framed.jpg', 'a_framed_2.jpg', 'b_framed.jpg']));
+  check('files are File image/jpeg', result.files.every(f => f instanceof File && f.type === 'image/jpeg'));
+  check('no failures', result.failures.length === 0);
+  check('onProgress (3, 3) last', JSON.stringify(progress.at(-1)) === '[3,3]');
+
+  const good = await item('good.jpg');
+  const corrupt = { ...good, file: new File(['not an image'], 'broken.jpg', { type: 'image/jpeg' }), edit: defaultEdit() };
+  const mixed = await prepareBatch([corrupt, good], () => frame, settings, () => {});
+  check('corrupt photo lands in failures', JSON.stringify(mixed.failures) === '["broken.jpg"]');
+  check('the others still render', mixed.files.length === 1 && mixed.files[0].name === 'good_framed.jpg');
+
+  const savedZip = window.JSZip;
+  delete window.JSZip;
+  let message = '';
+  try { await downloadZip(result.files, 'x.zip'); } catch (e) { message = e.message; }
+  window.JSZip = savedZip;
+  check('downloadZip without JSZip rejects', message === 'The ZIP library did not load. Check your connection and refresh the page.');
+} catch (e) {
+  failed = true;
+  log('FAIL error: ' + e.message);
+}
+log(failed ? 'SOME FAILED' : 'ALL PASS');
+</script>
