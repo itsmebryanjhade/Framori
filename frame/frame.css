@@ -398,104 +398,29 @@
     }
 }
 
-/* ---- Copied from style.css for the Photos, Review and editor screens (Task 8 reworks them).
-   style.css keeps its copy until Task 10 removes the old workspace from the landing page. ---- */
+/* ---- Photos step ---- */
 
-.upload-zone {
+.photos-drop {
     display: grid;
-    grid-template-columns: auto 1fr auto;
-    gap: 17px;
-    align-items: center;
-    padding: 22px 24px;
+    justify-items: center;
+    gap: 4px;
+    padding: 36px 20px 28px;
     border: 1.5px dashed var(--line-strong);
     border-radius: var(--radius-md);
     background: #fbfaf7;
-    cursor: pointer;
-    transition: border-color 180ms ease, background 180ms ease, box-shadow 180ms ease, transform 180ms ease;
+    text-align: center;
+    transition: border-color 180ms ease, background 180ms ease;
 }
 
-.photo-upload-zone {
-    display: grid !important;
-    min-height: 118px;
-    visibility: visible !important;
-    opacity: 1 !important;
-}
-
-.upload-zone:hover:not(.locked),
-.upload-zone.dragover {
-    border-color: var(--coral);
-    background: var(--coral-soft);
-    box-shadow: 0 10px 30px rgba(247, 111, 82, 0.09);
-    transform: translateY(-2px);
-}
-
-.photo-upload-zone:hover:not(.locked),
-.photo-upload-zone.dragover {
+.photos-drop.dragover {
     border-color: var(--violet);
     background: var(--violet-soft);
-    box-shadow: 0 10px 30px rgba(124, 92, 255, 0.09);
 }
 
-.upload-zone.locked {
-    border-color: #ddd6cc;
-    color: var(--ink-soft);
-    background: #f8f6f1;
-    cursor: not-allowed;
-}
-
-.upload-zone.locked .upload-icon,
-.upload-zone.locked .upload-copy,
-.upload-zone.locked .browse-label {
-    opacity: 0.68;
-}
-
-.upload-zone.locked .browse-label {
-    background: #fdfbf8;
-}
-
-.upload-icon {
-    display: grid;
-    place-items: center;
-    width: 48px;
-    height: 48px;
-    border-radius: 14px;
-}
-
-.upload-icon svg,
-.export-icon svg {
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 1.8;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-}
-
-.upload-icon svg {
-    width: 24px;
-    height: 24px;
-}
-
-.coral-icon { color: var(--coral-dark); background: var(--coral-soft); }
-.violet-icon { color: var(--violet); background: var(--violet-soft); }
-
-.upload-copy h4 {
-    margin-bottom: 2px;
-    font-size: 0.96rem;
-}
-
-.upload-copy p {
-    margin-bottom: 0;
-    color: var(--muted);
-    font-size: 0.8rem;
-}
-
-.browse-label {
-    padding: 8px 13px;
-    border: 1px solid var(--line-strong);
-    border-radius: 9px;
-    background: var(--white);
-    font-size: 0.78rem;
-    font-weight: 700;
+.choose-photos {
+    width: min(100%, 360px);
+    min-height: 60px;
+    font-size: 1.05rem;
 }
 
 .upload-status {
@@ -505,25 +430,15 @@
     font-size: 0.79rem;
 }
 
-.upload-status.is-error,
-.main-status.is-error {
+.upload-status.is-error {
     color: var(--danger);
 }
 
-.upload-status.is-warning,
-.main-status.is-warning {
+.upload-status.is-warning {
     color: #a15c00;
 }
 
-.main-status {
-    min-height: 25px;
-    margin: 2px 48px 0;
-    color: var(--ink-soft);
-    font-size: 0.86rem;
-    font-weight: 600;
-    text-align: center;
-}
-
+/* Copied from style.css for Task 9's prepare progress. */
 progress {
     display: block;
     width: calc(100% - 96px);
@@ -550,150 +465,44 @@ progress::-moz-progress-bar {
     background: linear-gradient(90deg, var(--coral), var(--violet));
 }
 
-.preview-container {
-    padding: 0 48px 36px;
-}
+/* ---- Review step ---- */
 
-.gallery-heading > div {
+.review-head {
     display: flex;
-    align-items: center;
-    gap: 12px;
-    margin-bottom: 20px;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
 }
 
-.gallery-heading h3 {
-    margin: 0;
+.review-head .icon-button {
+    width: 44px;
+    height: 44px;
+    font-size: 1.3rem;
 }
 
-.gallery-toolbar {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    margin-bottom: 16px;
-    padding: 10px 12px;
-    border: 1px solid var(--line);
-    border-radius: 12px;
-    background: #f8f6f1;
+#review-status {
+    margin: 0 0 14px;
 }
 
-.select-all-control {
-    display: flex;
-    align-items: center;
-    gap: 7px;
-    color: var(--ink-soft);
+.link-button {
+    padding: 0;
+    border: 0;
+    color: var(--coral-dark);
+    background: none;
     cursor: pointer;
-    font-size: 0.76rem;
+    font: inherit;
     font-weight: 700;
+    text-decoration: underline;
 }
 
-.select-all-control input,
-.photo-select input {
-    width: 16px;
-    height: 16px;
-    accent-color: var(--violet);
-}
-
-.selection-count {
-    color: var(--muted);
-    font-size: 0.72rem;
-}
-
-.toolbar-spacer {
-    flex: 1;
-}
-
-.compact-field {
-    display: flex;
-    align-items: center;
-    gap: 7px;
-    color: var(--muted);
-    font-size: 0.72rem;
-    font-weight: 700;
-}
-
-.compact-field select,
-.export-field select,
-.export-field input[type="text"] {
-    min-height: 36px;
-    padding: 7px 10px;
-    border: 1px solid var(--line-strong);
-    border-radius: 8px;
-    color: var(--ink);
-    background: var(--white);
-    outline: none;
-}
-
-.compact-field select,
-.export-field select {
-    padding-right: 40px;
-    background-color: var(--white);
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23667085' stroke-width='2.25' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m7 10 5 5 5-5'/%3E%3C/svg%3E");
-    background-repeat: no-repeat;
-    background-position: right 14px center;
-    background-size: 16px;
-    appearance: none;
-    -webkit-appearance: none;
-}
-
-.compact-field select:hover:not(:disabled),
-.export-field select:hover:not(:disabled),
-.export-field input[type="text"]:hover:not(:disabled) {
-    border-color: #b8aea0;
-}
-
-.compact-field select:focus-visible,
-.export-field select:focus-visible,
-.export-field input[type="text"]:focus-visible {
-    border-color: var(--violet);
-    box-shadow: 0 0 0 3px rgba(124, 92, 255, 0.13);
-}
-
-.toolbar-button {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    min-height: 34px;
-    padding: 7px 10px;
-    border: 1px solid var(--line-strong);
-    border-radius: 8px;
-    color: var(--ink-soft);
-    background: var(--white);
-    cursor: pointer;
-    font-size: 0.72rem;
-    font-weight: 700;
-}
-
-.toolbar-button svg,
-.photo-action svg,
-.icon-button svg,
-.editor-button-row svg,
-.editor-stage p svg {
-    width: 16px;
-    height: 16px;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 1.9;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-}
-
-.toolbar-button:hover:not(:disabled) {
-    border-color: var(--ink);
-}
-
-.toolbar-button.danger:not(:disabled) {
-    color: var(--danger);
-}
-
-.toolbar-button:disabled {
-    opacity: 0.42;
-    cursor: not-allowed;
-}
-
-#preview-gallery {
+#review-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+    align-items: start;
     gap: 15px;
+    margin: 0 0 18px;
+    padding: 0;
+    list-style: none;
 }
 
 .preview-item {
@@ -712,11 +521,6 @@ progress::-moz-progress-bar {
     border-color: #f6c66f;
 }
 
-.preview-item.is-selected {
-    border-color: var(--violet);
-    box-shadow: 0 10px 28px rgba(124, 92, 255, 0.2);
-}
-
 .preview-item:hover {
     transform: translateY(-2px);
 }
@@ -724,21 +528,12 @@ progress::-moz-progress-bar {
 .preview-item canvas {
     display: block;
     width: 100%;
-    height: 100%;
+    height: auto;
+    cursor: pointer;
 }
 
-.preview-item img.source-img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-}
-
-.preview-item img.overlay-img {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    pointer-events: none;
+.preview-item.is-missing-template canvas {
+    cursor: default;
 }
 
 .preview-warning {
@@ -746,6 +541,7 @@ progress::-moz-progress-bar {
     right: 8px;
     bottom: 52px;
     left: 8px;
+    margin: 0;
     padding: 6px 8px;
     border-radius: 7px;
     color: var(--white);
@@ -766,25 +562,6 @@ progress::-moz-progress-bar {
     font-size: 0.66rem;
     font-weight: 700;
     backdrop-filter: blur(5px);
-}
-
-.photo-select {
-    position: absolute;
-    z-index: 3;
-    top: 9px;
-    left: 9px;
-    display: grid;
-    place-items: center;
-    width: 28px;
-    height: 28px;
-    border-radius: 8px;
-    background: rgba(255, 255, 255, 0.92);
-    box-shadow: 0 3px 10px rgba(23, 32, 51, 0.15);
-    cursor: pointer;
-}
-
-.photo-select input {
-    margin: 0;
 }
 
 .photo-card-footer {
@@ -841,117 +618,24 @@ progress::-moz-progress-bar {
     cursor: not-allowed;
 }
 
-.export-bar {
-    display: flex;
-    align-items: stretch;
-    flex-direction: column;
-    gap: 20px;
-    padding: 25px 48px;
-    border-top: 1px solid var(--line);
-    background: #f8f6f1;
+.photo-action svg,
+.icon-button svg,
+.editor-button-row svg,
+.editor-stage p svg {
+    width: 16px;
+    height: 16px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.9;
+    stroke-linecap: round;
+    stroke-linejoin: round;
 }
 
-.export-heading {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 24px;
-}
-
-.export-copy {
-    display: flex;
-    align-items: center;
-    gap: 13px;
-}
-
-.export-copy strong,
-.export-copy small {
-    display: block;
-}
-
-.export-copy strong {
-    font-family: "Segoe UI Variable Display", "Aptos Display", ui-sans-serif, sans-serif;
-    font-size: 0.9rem;
-}
-
-.export-copy small {
-    color: var(--muted);
-    font-size: 0.72rem;
-}
-
-.export-icon {
-    display: grid;
-    place-items: center;
-    width: 39px;
-    height: 39px;
-    border-radius: 11px;
-    color: var(--mint);
-    background: var(--mint-soft);
-}
-
-.export-icon svg {
-    width: 21px;
-    height: 21px;
-}
-
-.controls {
-    display: flex;
-    flex: 0 0 auto;
-    gap: 10px;
-}
-
-.controls .button {
-    min-height: 43px;
-    padding: 9px 15px;
-    font-size: 0.8rem;
-}
-
-.export-settings {
-    display: grid;
-    grid-template-columns: 0.65fr 1fr 1.15fr 1.15fr 1.2fr;
-    gap: 12px;
-    padding-top: 18px;
-    border-top: 1px solid var(--line);
-}
-
-.export-field {
-    display: flex;
-    min-width: 0;
-    flex-direction: column;
-    gap: 5px;
-}
-
-.export-field > span {
-    color: var(--muted);
-    font-size: 0.68rem;
-    font-weight: 700;
-}
-
-.export-field select,
-.export-field input[type="text"] {
+.add-more {
     width: 100%;
-    font-size: 0.76rem;
 }
 
-.quality-field > span {
-    display: flex;
-    justify-content: space-between;
-}
-
-.quality-field output {
-    color: var(--coral-dark);
-    font-weight: 800;
-}
-
-.quality-field input[type="range"],
-.zoom-control input[type="range"] {
-    width: 100%;
-    accent-color: var(--coral);
-}
-
-.quality-field.is-disabled {
-    opacity: 0.45;
-}
+/* ---- Editor and settings dialogs ---- */
 
 .photo-editor {
     width: min(calc(100% - 30px), 980px);
@@ -1101,15 +785,26 @@ progress::-moz-progress-bar {
     font-size: 0.78rem;
 }
 
-.zoom-control > span {
+.zoom-control > span,
+.quality-field > span {
     display: flex;
     justify-content: space-between;
 }
 
-.zoom-control > span output {
+.zoom-control > span output,
+.quality-field output {
     color: var(--coral-dark);
-    font-size: 0.75rem;
     font-weight: 800;
+}
+
+.zoom-control > span output {
+    font-size: 0.75rem;
+}
+
+.quality-field input[type="range"],
+.zoom-control input[type="range"] {
+    width: 100%;
+    accent-color: var(--coral);
 }
 
 .segmented-control {
@@ -1172,9 +867,73 @@ progress::-moz-progress-bar {
     font-size: 0.72rem;
 }
 
-.upload-zone:focus-visible,
+.settings-dialog {
+    width: min(calc(100% - 30px), 480px);
+}
+
+.export-settings {
+    display: grid;
+    flex: 1 1 auto;
+    min-height: 0;
+    gap: 16px;
+    padding: 22px 26px;
+    overflow-y: auto;
+}
+
+.export-field {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.export-field > span {
+    color: var(--ink-soft);
+    font-size: 0.8rem;
+    font-weight: 700;
+}
+
+/* 16px text stops iOS from zooming in on focus */
+.export-field select,
+.export-field input[type="text"] {
+    width: 100%;
+    min-height: 44px;
+    padding: 8px 12px;
+    border: 1px solid var(--line-strong);
+    border-radius: 8px;
+    color: var(--ink);
+    background-color: var(--white);
+    font-size: 1rem;
+    outline: none;
+}
+
+.export-field select {
+    padding-right: 40px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23667085' stroke-width='2.25' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m7 10 5 5 5-5'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 14px center;
+    background-size: 16px;
+    appearance: none;
+    -webkit-appearance: none;
+}
+
+.export-field select:hover:not(:disabled),
+.export-field input[type="text"]:hover:not(:disabled) {
+    border-color: #b8aea0;
+}
+
+.export-field select:focus-visible,
+.export-field input[type="text"]:focus-visible {
+    border-color: var(--violet);
+    box-shadow: 0 0 0 3px rgba(124, 92, 255, 0.13);
+}
+
+.quality-field.is-disabled {
+    opacity: 0.45;
+}
+
 .button:focus-visible,
-.toolbar-button:focus-visible,
+.link-button:focus-visible,
 .photo-action:focus-visible,
 .icon-button:focus-visible,
 .segmented-control button:focus-visible,
@@ -1186,75 +945,14 @@ progress::-moz-progress-bar {
     outline-offset: 4px;
 }
 
-@media (max-width: 980px) {
-    .export-bar {
-        align-items: stretch;
-    }
-
-    .controls {
-        width: 100%;
-    }
-
-    .controls .button {
-        flex: 1;
-    }
-
-    .export-settings {
-        grid-template-columns: repeat(3, 1fr);
-    }
-
-    .quality-field {
-        grid-column: span 2;
-    }
-}
-
 @media (max-width: 760px) {
-    .main-status {
-        margin-inline: 24px;
+    .drop-hint {
+        display: none;
     }
 
     progress {
         width: calc(100% - 48px);
         margin-inline: 24px;
-    }
-
-    .preview-container {
-        padding-inline: 24px;
-    }
-
-    .export-bar {
-        padding: 24px;
-    }
-
-    .gallery-toolbar {
-        align-items: stretch;
-        flex-wrap: wrap;
-    }
-
-    .toolbar-spacer {
-        display: none;
-    }
-
-    .compact-field {
-        width: 100%;
-        order: 3;
-    }
-
-    .compact-field select {
-        flex: 1;
-    }
-
-    .export-heading {
-        align-items: stretch;
-        flex-direction: column;
-    }
-
-    .export-settings {
-        grid-template-columns: repeat(2, 1fr);
-    }
-
-    .quality-field {
-        grid-column: auto;
     }
 
     .editor-body {
@@ -1272,45 +970,54 @@ progress::-moz-progress-bar {
 }
 
 @media (max-width: 520px) {
-    .upload-zone {
-        grid-template-columns: auto 1fr;
-        padding: 18px;
-    }
-
-    .browse-label {
-        grid-column: 1 / -1;
-        text-align: center;
-    }
-
-    #preview-gallery {
+    #review-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
-        align-items: start;
+        gap: 10px;
     }
 
-    /* small cards: put the name bar under the preview instead of over it */
+    /* small cards: the warning and name bar sit under the preview instead of over it */
     .preview-item {
         min-width: 0;
-        aspect-ratio: auto !important;
     }
 
-    .preview-item canvas {
-        height: auto;
+    .preview-warning {
+        position: static;
+        border-radius: 0;
     }
 
     .photo-card-footer {
         position: static;
+        flex-wrap: wrap;
+        padding: 6px;
         background: var(--ink);
     }
 
-    .export-copy {
-        align-items: flex-start;
+    .photo-card-name {
+        flex: 1 0 100%;
+        padding: 0 3px;
     }
 
-    .controls {
-        flex-direction: column;
+    .photo-card-actions {
+        flex: 1 0 100%;
     }
 
-    .export-settings,
+    .photo-action {
+        flex: 1;
+        width: auto;
+        height: 44px;
+    }
+
+    .icon-button,
+    .segmented-control button,
+    .editor-button-row button,
+    .reset-edit-button {
+        min-height: 44px;
+    }
+
+    .icon-button {
+        width: 44px;
+    }
+
     .editor-controls {
         grid-template-columns: 1fr;
     }
@@ -1323,7 +1030,8 @@ progress::-moz-progress-bar {
 
     .editor-header,
     .editor-footer,
-    .editor-body {
+    .editor-body,
+    .export-settings {
         padding: 18px;
     }
 

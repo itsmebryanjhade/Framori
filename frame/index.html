@@ -62,13 +62,34 @@
             <div class="step-card">
                 <h2 id="photos-title" tabindex="-1">Pick your event photos</h2>
                 <p class="step-lead">Up to 100 from your gallery.</p>
+
+                <div class="photos-drop" id="photos-drop">
+                    <button type="button" class="button button-primary choose-photos" id="choose-photos" aria-describedby="photo-help">Choose from gallery</button>
+                    <p class="frame-help" id="photo-help">JPG, PNG or WebP · up to 50 MB each<span class="drop-hint"> · or drop them here</span></p>
+                </div>
+                <input type="file" id="photo-input" class="visually-hidden" tabindex="-1" multiple accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp">
+                <p class="upload-status" id="photos-status" role="status" aria-live="polite"></p>
+            </div>
+            <div class="step-action">
+                <button type="button" class="button button-primary" id="photos-next" hidden>Next: review</button>
             </div>
         </section>
 
         <section class="tool-step" id="step-review" aria-labelledby="review-title" hidden>
             <div class="step-card">
-                <h2 id="review-title" tabindex="-1">Review &amp; save</h2>
-                <p class="step-lead">Tap a photo to fix its crop.</p>
+                <div class="review-head">
+                    <div>
+                        <h2 id="review-title" tabindex="-1">Review &amp; save</h2>
+                        <p class="step-lead">Tap a photo to fix its crop.</p>
+                    </div>
+                    <button type="button" class="icon-button" id="settings-btn" aria-label="Output settings" aria-haspopup="dialog"><span aria-hidden="true">⚙︎</span></button>
+                </div>
+                <p class="upload-status" id="review-status" role="status" aria-live="polite"></p>
+                <ul id="review-grid" aria-label="Your photos"></ul>
+                <button type="button" class="button button-secondary add-more" id="add-more">+ Add more photos</button>
+            </div>
+            <div class="step-action">
+                <button type="button" class="button button-primary" id="prepare-btn" disabled>Prepare photos</button>
             </div>
         </section>
 
@@ -79,6 +100,120 @@
             </div>
         </section>
     </main>
+
+    <dialog class="photo-editor" id="photo-editor" aria-labelledby="editor-title">
+        <div class="editor-header">
+            <div>
+                <p class="section-kicker">Photo editor</p>
+                <h2 id="editor-title">Adjust your crop</h2>
+                <p id="editor-file-name"></p>
+            </div>
+            <button type="button" class="icon-button" id="close-editor" aria-label="Cancel and close the photo editor">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+            </button>
+        </div>
+        <div class="editor-body">
+            <div class="editor-stage">
+                <canvas id="editor-canvas" tabindex="0" aria-label="Photo crop preview. Drag to reposition, or use the arrow keys."></canvas>
+                <p><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 9 5 12l3 3m8-6 3 3-3 3M9 8l3-3 3 3m-6 8 3 3 3-3"/></svg> Drag the photo to reposition it</p>
+            </div>
+            <div class="editor-controls">
+                <fieldset class="editor-control-group">
+                    <legend>Crop mode</legend>
+                    <div class="segmented-control">
+                        <button type="button" data-fit-mode="cover" class="is-selected">Fill frame</button>
+                        <button type="button" data-fit-mode="contain">Fit photo</button>
+                    </div>
+                </fieldset>
+                <label class="editor-control-group zoom-control">
+                    <span><strong>Zoom</strong><output id="zoom-value" for="crop-zoom">100%</output></span>
+                    <input type="range" id="crop-zoom" min="1" max="3" value="1" step="0.01">
+                </label>
+                <div class="editor-control-group">
+                    <strong>Rotation</strong>
+                    <div class="editor-button-row">
+                        <button type="button" id="rotate-left">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8V3m0 0h5M4 3l4 4a8 8 0 1 1-2 8"/></svg>
+                            Left
+                        </button>
+                        <button type="button" id="rotate-right">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 8V3m0 0h-5m5 0-4 4a8 8 0 1 0 2 8"/></svg>
+                            Right
+                        </button>
+                    </div>
+                </div>
+                <button type="button" class="reset-edit-button" id="reset-edit">Reset all adjustments</button>
+            </div>
+        </div>
+        <div class="editor-footer">
+            <p>Changes are applied only inside this browser session.</p>
+            <button type="button" class="button button-primary" id="apply-edit">Apply changes</button>
+        </div>
+    </dialog>
+
+    <dialog class="photo-editor settings-dialog" id="settings-dialog" aria-labelledby="settings-title">
+        <div class="editor-header">
+            <h2 id="settings-title">Output settings</h2>
+            <button type="button" class="icon-button" aria-label="Close settings">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+            </button>
+        </div>
+        <div class="export-settings">
+            <label class="export-field">
+                <span>Size</span>
+                <select id="export-resolution">
+                    <option value="social" selected>2048 px long edge (Facebook)</option>
+                    <option value="photo">Best from photo</option>
+                    <option value="frame">Frame dimensions</option>
+                </select>
+            </label>
+            <label class="export-field">
+                <span>Format</span>
+                <select id="export-format">
+                    <option value="jpeg">JPG</option>
+                    <option value="png">PNG</option>
+                </select>
+            </label>
+            <label class="export-field quality-field">
+                <span>JPG quality <output id="quality-value" for="export-quality">92%</output></span>
+                <input type="range" id="export-quality" min="70" max="100" value="92" step="1">
+            </label>
+            <label class="export-field">
+                <span>File naming</span>
+                <select id="naming-pattern">
+                    <option value="original">Original name + framed</option>
+                    <option value="sequence">framori_001</option>
+                </select>
+            </label>
+            <label class="export-field">
+                <span>ZIP filename</span>
+                <input type="text" id="zip-name" value="framori-export" maxlength="80" spellcheck="false">
+            </label>
+        </div>
+        <div class="editor-footer">
+            <p>Settings apply to every photo in this batch.</p>
+            <button type="button" class="button button-primary">Done</button>
+        </div>
+    </dialog>
+
+    <template id="photo-card-template">
+        <li class="preview-item">
+            <canvas role="img"></canvas>
+            <span class="orientation-badge"></span>
+            <p class="preview-warning" hidden></p>
+            <div class="photo-card-footer">
+                <span class="photo-card-name"></span>
+                <span class="photo-card-actions">
+                    <button type="button" class="photo-action photo-edit">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 16-.8 4.8L8 20l11-11-4-4L4 16Z"/><path d="m13 7 4 4"/></svg>
+                    </button>
+                    <button type="button" class="photo-action photo-remove">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7m4 4v5m4-5v5"/></svg>
+                    </button>
+                </span>
+            </div>
+        </li>
+    </template>
 
     <template id="frame-card-template">
         <li class="frame-card">

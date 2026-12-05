@@ -1,9 +1,10 @@
-import { orientationOf, shapeLabel, frameIdFor, selectionReady } from './frames.js';
+import { orientationOf, shapeLabel, frameIdFor, selectionReady, missingOrientations } from './frames.js';
 import { detectPlatform } from './platform.js';
 import { STEPS, createStepper } from './steps.js';
 import { openFrameStore } from './frame-store.js';
-import { loadFrameImage, hasTransparency } from './render.js';
-import { MAX_FRAME_BYTES } from './output.js';
+import { loadFrameImage, hasTransparency, loadPhoto, drawComposite } from './render.js';
+import { createBatchState } from './batch.js';
+import { MAX_FRAME_BYTES, MAX_PHOTOS, MAX_PHOTO_BYTES, defaultEdit } from './output.js';
 
 const NOT_SAVED = "Frames can't be saved on this device. They'll work until you close this tab.";
 const DAY_MS = 86_400_000;
@@ -18,21 +19,59 @@ const addFrameButton = document.getElementById('add-frame');
 const frameInput = document.getElementById('frame-input');
 const framesStatus = document.getElementById('frames-status');
 const framesNext = document.getElementById('frames-next');
+const photosDrop = document.getElementById('photos-drop');
+const choosePhotos = document.getElementById('choose-photos');
+const photoInput = document.getElementById('photo-input');
+const photosStatus = document.getElementById('photos-status');
+const photosNext = document.getElementById('photos-next');
+const reviewGrid = document.getElementById('review-grid');
+const reviewStatus = document.getElementById('review-status');
+const photoCardTemplate = document.getElementById('photo-card-template');
+const addMore = document.getElementById('add-more');
+const prepareBtn = document.getElementById('prepare-btn');
+const settingsBtn = document.getElementById('settings-btn');
+const settingsDialog = document.getElementById('settings-dialog');
+const exportFormat = document.getElementById('export-format');
+const exportQuality = document.getElementById('export-quality');
+const qualityValue = document.getElementById('quality-value');
+const photoEditor = document.getElementById('photo-editor');
+const editorCanvas = document.getElementById('editor-canvas');
+const editorFileName = document.getElementById('editor-file-name');
+const cropZoom = document.getElementById('crop-zoom');
+const zoomValue = document.getElementById('zoom-value');
+const fitModeButtons = [...document.querySelectorAll('[data-fit-mode]')];
 
 const platform = detectPlatform(navigator);
+const batch = createBatchState();
 
 let store = null;
 let storeWorks = true; // false once storage is missing or a write fails; frames then live in memory only
 let frames = []; // SavedFrame[], newest first
 const thumbUrls = new Map(); // frame id -> object URL
+const frameImages = new Map(); // frame id -> Promise<ImageBitmap | null>, decoded once for drawing
 // Holds both modes' ids so flipping the switch keeps earlier picks.
 const selection = { mode: 'all', allId: null, portraitId: null, landscapeId: null };
+const photos = []; // PhotoItem[], in the order they were added
+let nextPhotoId = 1;
+let loadingPhotos = false;
+let reviewNote = ''; // skipped-file notes from the last load, shown after the review summary
 
 // ---- Steps ----
 
 let focusOnStep = false; // the first screen keeps the browser's normal load focus
 
 function showStep(step) {
+    // Forward or a reload can land on a step whose inputs are gone; replace that entry with the right step.
+    if ((step === 'photos' || step === 'review') && !selectionReady(selection)) {
+        stepper.start('frames');
+        return;
+    }
+    if (step === 'review' && !photos.length) {
+        stepper.start('photos');
+        return;
+    }
+    if (step === 'photos') updatePhotosNext();
+    if (step === 'review') renderReview();
     for (const section of document.querySelectorAll('.tool-step')) {
         section.hidden = section.id !== `step-${step}`;
     }
@@ -50,7 +89,22 @@ function showStep(step) {
     focusOnStep = true;
 }
 
-const stepper = createStepper({ history, target: window, onStep: showStep, onOverlayClose: () => {} });
+// Every close except Back goes through here. It pops the overlay entry right away, not from the
+// async close event, so a quick reopen can't be closed by a late history.back().
+function closeDialog(dialog) {
+    if (!dialog.open) return;
+    dialog.close();
+    stepper.closeOverlay();
+}
+
+// Back while a dialog is open: the stepper has already popped the entry, so just close without applying.
+function closeDialogs() {
+    for (const dialog of [photoEditor, settingsDialog]) {
+        if (dialog.open) dialog.close();
+    }
+}
+
+const stepper = createStepper({ history, target: window, onStep: showStep, onOverlayClose: closeDialogs });
 
 // ---- Frames step ----
 
@@ -105,6 +159,7 @@ function updateFrameSelection() {
         card.querySelector('.frame-pick').setAttribute('aria-pressed', String(selected));
     }
     framesNext.disabled = !selectionReady(selection);
+    batch.markChanged(); // a frame change can change every photo
 }
 
 function selectFrame(frame) {
@@ -134,6 +189,8 @@ function deleteFrame(frame) {
     frames.splice(index, 1);
     URL.revokeObjectURL(thumbUrls.get(frame.id));
     thumbUrls.delete(frame.id);
+    frameImages.get(frame.id)?.then(image => image?.close());
+    frameImages.delete(frame.id);
     for (const key of ['allId', 'portraitId', 'landscapeId']) {
         if (selection[key] === frame.id) selection[key] = null;
     }
@@ -253,6 +310,334 @@ function initFramesStep() {
     loadSavedFrames();
 }
 
+// ---- Photos step ----
+
+const PREVIEW_WIDTH = 360;
+const plural = (count, word) => `${count} ${word}${count === 1 ? '' : 's'}`;
+const isSupportedPhoto = file =>
+    ['image/jpeg', 'image/png', 'image/webp'].includes(file.type) || /\.(jpe?g|png|webp)$/i.test(file.name);
+
+function setStatus(element, message, type = '') {
+    element.textContent = message;
+    element.classList.toggle('is-error', type === 'error');
+    element.classList.toggle('is-warning', type === 'warning');
+}
+
+function updatePhotosNext() {
+    photosNext.hidden = !photos.length;
+    photosNext.textContent = `Next: review ${plural(photos.length, 'photo')}`;
+}
+
+function setLoading(on) {
+    loadingPhotos = on;
+    choosePhotos.disabled = on;
+    addMore.disabled = on;
+    if (on) prepareBtn.disabled = true; // updateReviewStatus re-enables it
+}
+
+async function addPhotos(files) {
+    if (loadingPhotos) return;
+    const status = stepper.current() === 'review' ? reviewStatus : photosStatus;
+    const notes = files.filter(file => !isSupportedPhoto(file))
+        .map(file => `${file.name} was skipped because it is not a JPG, PNG or WebP photo.`);
+    const supported = files.filter(isSupportedPhoto);
+    const slots = MAX_PHOTOS - photos.length;
+    if (supported.length > slots) {
+        notes.push(`${plural(supported.length - slots, 'photo')} not added because the limit is ${MAX_PHOTOS}.`);
+    }
+    const toLoad = supported.slice(0, slots);
+
+    setLoading(true);
+    let added = 0;
+    for (const [index, file] of toLoad.entries()) {
+        setStatus(status, `Loading ${index + 1} of ${toLoad.length}…`);
+        if (file.size > MAX_PHOTO_BYTES) {
+            notes.push(`${file.name} was skipped because it is larger than 50 MB.`);
+            continue;
+        }
+        try {
+            const loaded = await loadPhoto(file); // keeps only a preview-size bitmap
+            photos.push({ id: nextPhotoId++, file, ...loaded, edit: defaultEdit(), selected: false });
+            added += 1;
+        } catch {
+            notes.push(`${file.name} could not be loaded.`);
+        }
+    }
+    setLoading(false);
+    setStatus(status, '');
+    if (added) batch.markChanged();
+    reviewNote = notes.join(' ');
+
+    if (!photos.length) setStatus(photosStatus, reviewNote || 'No photos were added.', 'error');
+    else if (stepper.current() === 'photos') stepper.go('review');
+    else if (stepper.current() === 'review') renderReview();
+}
+
+function initPhotosStep() {
+    choosePhotos.addEventListener('click', () => photoInput.click());
+    addMore.addEventListener('click', () => photoInput.click());
+    photoInput.addEventListener('change', () => {
+        const files = [...photoInput.files];
+        photoInput.value = '';
+        if (files.length) addPhotos(files);
+    });
+    photosDrop.addEventListener('dragover', event => {
+        event.preventDefault();
+        photosDrop.classList.add('dragover');
+    });
+    photosDrop.addEventListener('dragleave', () => photosDrop.classList.remove('dragover'));
+    photosDrop.addEventListener('drop', event => {
+        event.preventDefault();
+        photosDrop.classList.remove('dragover');
+        const files = [...event.dataTransfer.files];
+        if (files.length) addPhotos(files);
+    });
+    photosNext.addEventListener('click', () => stepper.go('review'));
+}
+
+// ---- Review step ----
+
+let shownFrameImages = {}; // orientation -> decoded frame drawn on the review grid and in the editor
+
+const selectedFrame = orientation => frames.find(f => f.id === frameIdFor(selection, orientation)) ?? null;
+
+function frameImage(frame) {
+    if (!frame) return Promise.resolve(null);
+    if (!frameImages.has(frame.id)) {
+        // A frame that no longer decodes is drawn without its overlay rather than breaking the grid.
+        frameImages.set(frame.id, loadFrameImage(frame.blob).then(({ image }) => image, () => null));
+    }
+    return frameImages.get(frame.id);
+}
+
+// Draws at the frame's shape (or the photo's, when it has no frame) within maxWidth × maxHeight.
+function drawPhoto(canvas, photo, edit, maxWidth, maxHeight) {
+    const frame = selectedFrame(photo.orientation);
+    const ratio = frame ? frame.width / frame.height : photo.width / photo.height;
+    const width = Math.min(maxWidth, maxHeight * ratio);
+    drawComposite(canvas, width, width / ratio,
+        { image: photo.preview, width: photo.preview.width, height: photo.preview.height },
+        edit, frame && shownFrameImages[photo.orientation]);
+}
+
+function photoCard(photo) {
+    const card = photoCardTemplate.content.firstElementChild.cloneNode(true);
+    const name = photo.file.name;
+    const hasFrame = Boolean(frameIdFor(selection, photo.orientation));
+    const canvas = card.querySelector('canvas');
+    canvas.setAttribute('aria-label', `Preview of ${name}`);
+    drawPhoto(canvas, photo, photo.edit, PREVIEW_WIDTH, Infinity);
+    card.classList.toggle('is-missing-template', !hasFrame);
+    const warning = card.querySelector('.preview-warning');
+    warning.hidden = hasFrame;
+    warning.textContent = `Needs a ${photo.orientation} frame`;
+    card.querySelector('.orientation-badge').textContent = photo.orientation === 'portrait' ? 'Portrait' : 'Landscape';
+    const nameLabel = card.querySelector('.photo-card-name');
+    nameLabel.textContent = name;
+    nameLabel.title = name;
+    const editButton = card.querySelector('.photo-edit');
+    editButton.setAttribute('aria-label', `Edit ${name}`);
+    editButton.disabled = !hasFrame;
+    const open = () => {
+        if (hasFrame) openEditor(photo, canvas);
+    };
+    editButton.addEventListener('click', open);
+    canvas.addEventListener('click', open);
+    const removeButton = card.querySelector('.photo-remove');
+    removeButton.setAttribute('aria-label', `Remove ${name}`);
+    removeButton.addEventListener('click', () => removePhoto(photo, card));
+    return card;
+}
+
+async function renderReview() {
+    const [portrait, landscape] = await Promise.all(['portrait', 'landscape'].map(o => frameImage(selectedFrame(o))));
+    shownFrameImages = { portrait, landscape };
+    reviewGrid.replaceChildren(...photos.map(photoCard));
+    updateReviewStatus();
+}
+
+function updateReviewStatus() {
+    const missing = missingOrientations(selection, new Set(photos.map(photo => photo.orientation)));
+    const blocked = photos.filter(photo => missing.includes(photo.orientation)).length;
+    const needed = missing.join(' and ');
+    let summary = `${plural(photos.length, 'photo')} ready.`;
+    if (!photos.length) summary = 'No photos yet. Add some to continue.';
+    else if (blocked) summary = `${plural(blocked, 'photo')} ${blocked === 1 ? 'needs' : 'need'} a ${needed} frame.`;
+
+    reviewStatus.replaceChildren(reviewNote ? `${summary} ${reviewNote}` : summary);
+    if (blocked) {
+        const link = document.createElement('button');
+        link.type = 'button';
+        link.className = 'link-button';
+        link.textContent = `Add a ${needed} frame`;
+        link.addEventListener('click', () => stepper.go('frames'));
+        reviewStatus.append(' ', link);
+    }
+    reviewStatus.classList.remove('is-error');
+    reviewStatus.classList.toggle('is-warning', Boolean(blocked || reviewNote));
+
+    prepareBtn.disabled = loadingPhotos || !photos.length || blocked > 0;
+    prepareBtn.textContent = `Prepare ${plural(photos.length, 'photo')}`;
+}
+
+function removePhoto(photo, card) {
+    photos.splice(photos.indexOf(photo), 1);
+    photo.preview.close();
+    batch.markChanged();
+    const next = card.nextElementSibling ?? card.previousElementSibling;
+    card.remove();
+    reviewNote = '';
+    updateReviewStatus();
+    (next?.querySelector('.photo-remove') ?? addMore).focus();
+}
+
+// ---- Crop editor ----
+
+let editorPhoto = null;
+let editorCard = null; // the grid canvas to redraw on apply
+let editorDraft = null;
+let dragState = null;
+
+function renderEditor() {
+    drawPhoto(editorCanvas, editorPhoto, editorDraft, 720, 520);
+    cropZoom.value = String(editorDraft.zoom);
+    zoomValue.textContent = `${Math.round(editorDraft.zoom * 100)}%`;
+    for (const button of fitModeButtons) {
+        button.classList.toggle('is-selected', button.dataset.fitMode === editorDraft.fitMode);
+    }
+}
+
+function openEditor(photo, canvas) {
+    editorPhoto = photo;
+    editorCard = canvas;
+    editorDraft = { ...photo.edit };
+    editorFileName.textContent = `${photo.file.name} · ${photo.width.toLocaleString()} × ${photo.height.toLocaleString()} px`;
+    renderEditor();
+    photoEditor.showModal();
+    stepper.openOverlay();
+}
+
+function editDraft(change) {
+    if (!photoEditor.open) return;
+    change(editorDraft);
+    renderEditor();
+}
+
+function rotateDraft(degrees) {
+    editDraft(draft => {
+        draft.rotation = (draft.rotation + degrees + 360) % 360;
+        draft.offsetX = 0;
+        draft.offsetY = 0;
+    });
+}
+
+function initEditor() {
+    document.getElementById('apply-edit').addEventListener('click', () => {
+        if (!photoEditor.open) return;
+        editorPhoto.edit = { ...editorDraft };
+        batch.markChanged();
+        drawPhoto(editorCard, editorPhoto, editorPhoto.edit, PREVIEW_WIDTH, Infinity);
+        closeDialog(photoEditor);
+    });
+    document.getElementById('close-editor').addEventListener('click', () => closeDialog(photoEditor));
+
+    cropZoom.addEventListener('input', () => editDraft(draft => {
+        draft.zoom = Number(cropZoom.value);
+    }));
+    for (const button of fitModeButtons) {
+        button.addEventListener('click', () => editDraft(draft => {
+            draft.fitMode = button.dataset.fitMode;
+            draft.offsetX = 0;
+            draft.offsetY = 0;
+        }));
+    }
+    document.getElementById('rotate-left').addEventListener('click', () => rotateDraft(-90));
+    document.getElementById('rotate-right').addEventListener('click', () => rotateDraft(90));
+    document.getElementById('reset-edit').addEventListener('click', () => editDraft(draft => Object.assign(draft, defaultEdit())));
+
+    editorCanvas.addEventListener('pointerdown', event => {
+        if (!photoEditor.open) return;
+        editorCanvas.setPointerCapture(event.pointerId);
+        dragState = { pointerId: event.pointerId, x: event.clientX, y: event.clientY };
+        editorCanvas.classList.add('is-dragging');
+    });
+    editorCanvas.addEventListener('pointermove', event => {
+        if (dragState?.pointerId !== event.pointerId) return;
+        const bounds = editorCanvas.getBoundingClientRect();
+        const { x, y } = dragState;
+        editDraft(draft => {
+            draft.offsetX += (event.clientX - x) / bounds.width;
+            draft.offsetY += (event.clientY - y) / bounds.height;
+        });
+        dragState.x = event.clientX;
+        dragState.y = event.clientY;
+    });
+    const endDrag = event => {
+        if (dragState?.pointerId !== event.pointerId) return;
+        dragState = null;
+        editorCanvas.classList.remove('is-dragging');
+    };
+    editorCanvas.addEventListener('pointerup', endDrag);
+    editorCanvas.addEventListener('pointercancel', endDrag);
+    editorCanvas.addEventListener('wheel', event => {
+        if (!photoEditor.open) return;
+        event.preventDefault();
+        editDraft(draft => {
+            draft.zoom = Math.max(1, Math.min(3, draft.zoom + (event.deltaY < 0 ? 0.08 : -0.08)));
+        });
+    }, { passive: false });
+    editorCanvas.addEventListener('keydown', event => {
+        const moves = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
+        if (!photoEditor.open || !moves[event.key]) return;
+        event.preventDefault();
+        const amount = event.shiftKey ? 0.05 : 0.01;
+        editDraft(draft => {
+            draft.offsetX += moves[event.key][0] * amount;
+            draft.offsetY += moves[event.key][1] * amount;
+        });
+    });
+}
+
+// ---- Settings and dialogs ----
+
+function initSettings() {
+    settingsBtn.addEventListener('click', () => {
+        settingsDialog.showModal();
+        stepper.openOverlay();
+    });
+    settingsDialog.addEventListener('change', () => batch.markChanged());
+    exportQuality.addEventListener('input', () => {
+        qualityValue.textContent = `${exportQuality.value}%`;
+    });
+    exportFormat.addEventListener('change', () => {
+        exportQuality.disabled = exportFormat.value === 'png';
+        exportQuality.closest('.quality-field').classList.toggle('is-disabled', exportQuality.disabled);
+    });
+
+    // Both settings buttons (✕ and Done) just close it; the fields apply as they change.
+    for (const button of settingsDialog.querySelectorAll('button')) {
+        button.addEventListener('click', () => closeDialog(settingsDialog));
+    }
+
+    for (const dialog of [photoEditor, settingsDialog]) {
+        dialog.addEventListener('click', event => {
+            if (event.target === dialog) closeDialog(dialog); // backdrop
+        });
+        dialog.addEventListener('cancel', event => { // Esc, or Android Back via the close watcher
+            event.preventDefault();
+            closeDialog(dialog);
+        });
+    }
+}
+
+// ---- Leaving the page ----
+
+window.addEventListener('beforeunload', event => {
+    if (!photos.length || !batch.hasUnsaved()) return;
+    event.preventDefault();
+    event.returnValue = ''; // older Chrome and Safari only ask when this is set
+});
+
 // ---- In-app browser banner ----
 
 function initInappBanner() {
@@ -264,4 +649,7 @@ function initInappBanner() {
 
 initInappBanner();
 initFramesStep();
+initPhotosStep();
+initEditor();
+initSettings();
 stepper.start('frames');
