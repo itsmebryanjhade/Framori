@@ -1,0 +1,43 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>frame-store check</title>
+<pre id="out"></pre>
+<script type="module">
+const out = document.getElementById('out');
+const log = (line) => { out.textContent += line + '\n'; };
+let failed = false;
+const check = (name, ok) => { if (!ok) failed = true; log((ok ? 'PASS ' : 'FAIL ') + name); };
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+try {
+  const { openFrameStore } = await import('../../frame/js/frame-store.js');
+  await new Promise((res, rej) => {
+    const del = indexedDB.deleteDatabase('framori-check');
+    del.onsuccess = res; del.onerror = () => rej(del.error); del.onblocked = res;
+  });
+  const store = await openFrameStore(indexedDB, 'framori-check');
+  check('store opens', store !== null);
+
+  const a = await store.add(new File([new Uint8Array(1234)], 'a.png', { type: 'image/png' }), { width: 1000, height: 1500 });
+  await sleep(5);
+  const b = await store.add(new File([new Uint8Array(99)], 'b.png', { type: 'image/png' }), { width: 1600, height: 1000 });
+  check('add returns orientation', a.orientation === 'portrait' && b.orientation === 'landscape');
+
+  let list = await store.list();
+  check('list returns 2, newest first', list.length === 2 && list[0].id === b.id && list[1].id === a.id);
+  check('blob reads back same size', list[1].blob.size === 1234 && list[0].blob.size === 99);
+
+  await sleep(5);
+  await store.touch(a.id);
+  list = await store.list();
+  check('touch moves older to first', list[0].id === a.id);
+
+  await store.remove(b.id);
+  list = await store.list();
+  check('remove leaves 1', list.length === 1 && list[0].id === a.id);
+} catch (e) {
+  failed = true;
+  log('FAIL error: ' + e.message);
+}
+log(failed ? 'SOME FAILED' : 'ALL PASS');
+</script>
