@@ -483,11 +483,13 @@ document.addEventListener('DOMContentLoaded', () => {
             name.title = item.file.name;
             const actions = document.createElement('div');
             actions.className = 'photo-card-actions';
-            actions.appendChild(createPhotoAction(
+            const editButton = createPhotoAction(
                 `Edit ${item.file.name}`,
                 '<path d="m4 16-.8 4.8L8 20l11-11-4-4L4 16Z"/><path d="m13 7 4 4"/>',
                 () => openEditor(item)
-            ));
+            );
+            editButton.disabled = !item.template;
+            actions.appendChild(editButton);
             actions.appendChild(createPhotoAction(
                 `Remove ${item.file.name}`,
                 '<path d="M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7m4 4v5m4-5v5"/>',
@@ -591,17 +593,10 @@ document.addEventListener('DOMContentLoaded', () => {
     function photoLimitedSize(item) {
         const rotated = rotatedDimensions(item.img, item.edit.rotation);
         const targetRatio = item.template.img.naturalWidth / item.template.img.naturalHeight;
-        const sourceRatio = rotated.width / rotated.height;
-        let width;
-        let height;
-        if (sourceRatio > targetRatio) {
-            height = rotated.height / item.edit.zoom;
-            width = height * targetRatio;
-        } else {
-            width = rotated.width / item.edit.zoom;
-            height = width / targetRatio;
-        }
-        return constrainOutputSize(width, height);
+        // Output width where one photo pixel maps to one output pixel (drawComposite scale === 1).
+        const pick = item.edit.fitMode === 'contain' ? Math.max : Math.min;
+        const width = pick(rotated.width, rotated.height * targetRatio) / item.edit.zoom;
+        return constrainOutputSize(width, width / targetRatio);
     }
 
     function outputSizeForItem(item) {

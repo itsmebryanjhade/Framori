@@ -6,7 +6,8 @@
     --paper: #fffdf9;
     --white: #ffffff;
     --coral: #f76f52;
-    --coral-dark: #df573d;
+    --coral-dark: #b9432b; /* 5.4:1 on white, 4.9:1 on --canvas */
+    --coral-darker: #9c3622;
     --coral-soft: #fff0eb;
     --violet: #7c5cff;
     --violet-soft: #f0edff;
@@ -333,12 +334,12 @@ svg {
 
 .button-primary {
     color: var(--white);
-    background: var(--coral);
+    background: var(--coral-dark);
     box-shadow: 0 12px 28px rgba(247, 111, 82, 0.28);
 }
 
 .button-primary:not(:disabled):hover {
-    background: var(--coral-dark);
+    background: var(--coral-darker);
     box-shadow: 0 15px 32px rgba(247, 111, 82, 0.33);
     transform: translateY(-2px);
 }
@@ -738,8 +739,8 @@ svg {
 
 .workspace-steps li.is-active > span {
     color: var(--white);
-    border-color: var(--coral);
-    background: var(--coral);
+    border-color: var(--coral-dark);
+    background: var(--coral-dark);
 }
 
 .workspace-steps li.is-complete {
@@ -1388,8 +1389,13 @@ progress::-moz-progress-bar {
     backdrop-filter: blur(5px);
 }
 
-.photo-action:hover {
+.photo-action:not(:disabled):hover {
     background: rgba(255, 255, 255, 0.27);
+}
+
+.photo-action:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
 }
 
 .export-bar {
@@ -1516,6 +1522,13 @@ progress::-moz-progress-bar {
     box-shadow: 0 30px 100px rgba(9, 15, 28, 0.4);
 }
 
+/* header and footer stay put; only the body scrolls, so Apply is always reachable */
+.photo-editor[open] {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
 .photo-editor::backdrop {
     background: rgba(14, 20, 32, 0.72);
     backdrop-filter: blur(5px);
@@ -1532,6 +1545,11 @@ progress::-moz-progress-bar {
 
 .editor-header {
     border-bottom: 1px solid var(--line);
+}
+
+/* lets the filename ellipsis work instead of widening the dialog */
+.editor-header > div {
+    min-width: 0;
 }
 
 .editor-header .section-kicker {
@@ -1576,6 +1594,9 @@ progress::-moz-progress-bar {
 .editor-body {
     display: grid;
     grid-template-columns: minmax(0, 1.5fr) minmax(220px, 0.5fr);
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
     gap: 24px;
     padding: 26px;
 }
@@ -1596,7 +1617,7 @@ progress::-moz-progress-bar {
 #editor-canvas {
     display: block;
     max-width: 100%;
-    max-height: 520px;
+    max-height: clamp(200px, calc(100vh - 340px), 520px);
     border-radius: 8px;
     box-shadow: 0 16px 35px rgba(23, 32, 51, 0.2);
     cursor: grab;
@@ -2159,10 +2180,22 @@ progress::-moz-progress-bar {
 
     #preview-gallery {
         grid-template-columns: repeat(2, minmax(0, 1fr));
+        align-items: start;
     }
 
+    /* small cards: put the name bar under the preview instead of over it */
     .preview-item {
         min-width: 0;
+        aspect-ratio: auto !important;
+    }
+
+    .preview-item canvas {
+        height: auto;
+    }
+
+    .photo-card-footer {
+        position: static;
+        background: var(--ink);
     }
 
     .export-copy {
