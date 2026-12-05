@@ -16,19 +16,32 @@ const done = (tx) =>
   });
 
 // Resolves null (never rejects) when storage is unavailable, e.g. private mode or in-app browsers.
-export function openFrameStore(idb = globalThis.indexedDB, dbName = 'framori') {
+export function openFrameStore(idb = globalThis.indexedDB, dbName = 'framori', timeoutMs = 3000) {
   return new Promise((resolve) => {
-    if (!idb) return resolve(null);
+    // Promise resolve is first-wins; the timeout covers opens that never fire an event.
+    const timer = setTimeout(() => resolve(null), timeoutMs);
+    const finish = (value) => { clearTimeout(timer); resolve(value); };
+    if (!idb) return finish(null);
     let req;
     try {
       req = idb.open(dbName, 1);
     } catch {
-      return resolve(null);
+      return finish(null);
     }
-    req.onupgradeneeded = () => req.result.createObjectStore(STORE, { keyPath: 'id' });
-    req.onsuccess = () => resolve(makeStore(req.result));
-    req.onerror = () => resolve(null);
-    req.onblocked = () => resolve(null);
+    req.onupgradeneeded = () => {
+      try { req.result.createObjectStore(STORE, { keyPath: 'id' }); } catch { finish(null); }
+    };
+    req.onsuccess = () => {
+      try {
+        const db = req.result;
+        db.onversionchange = () => db.close();
+        finish(makeStore(db));
+      } catch {
+        finish(null);
+      }
+    };
+    req.onerror = () => finish(null);
+    req.onblocked = () => finish(null);
   });
 }
 

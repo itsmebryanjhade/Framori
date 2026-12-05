@@ -15,3 +15,23 @@ test('openFrameStore resolves null when the open request errors', async () => {
   const idb = { open() { queueMicrotask(() => req.onerror?.()); return req; } };
   assert.equal(await openFrameStore(idb), null);
 });
+
+test('openFrameStore resolves null when the open request never settles', async () => {
+  assert.equal(await openFrameStore({ open: () => ({}) }, 'x', 20), null);
+});
+
+test('openFrameStore resolves null when onsuccess throws', async () => {
+  const req = { result: null };
+  const idb = { open() { queueMicrotask(() => req.onsuccess?.()); return req; } };
+  assert.equal(await openFrameStore(idb, 'x', 1000), null);
+});
+
+test('openFrameStore closes the db on versionchange', async () => {
+  let closed = false;
+  const db = { close() { closed = true; }, transaction() {} };
+  const req = { result: db };
+  const idb = { open() { queueMicrotask(() => req.onsuccess()); return req; } };
+  assert.notEqual(await openFrameStore(idb, 'x', 1000), null);
+  db.onversionchange();
+  assert.equal(closed, true);
+});
