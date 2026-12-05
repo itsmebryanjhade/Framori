@@ -55,7 +55,7 @@ export function outputSize(photo, edit, frame, resolution) {
   return constrainOutputSize(width * noUpscale, height * noUpscale);
 }
 
-const UNSAFE = /[<>:"/\|?*\u0000-\u001F]/g;
+const UNSAFE = /[<>:"/\\|?*\u0000-\u001F]/g;
 
 export function outputName(originalName, index, pattern, usedNames, extension) {
   const originalBase = originalName.replace(/\.[^.]+$/, '') || 'photo';

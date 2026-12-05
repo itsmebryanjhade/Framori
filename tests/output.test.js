@@ -27,6 +27,10 @@ test('names', () => {
   assert.equal(outputName('a.jpg', 6, 'sequence', new Set(), 'png'), 'framori_007.png');
   assert.equal(outputName('a:b?.jpg', 0, 'original', new Set(), 'jpg'), 'a_b__framed.jpg');
 });
+test('backslash is sanitized', () => {
+  assert.equal(outputName('a\\b.jpg', 0, 'original', new Set(), 'jpg'), 'a_b_framed.jpg');
+  assert.equal(safeZipName('a\\b'), 'a_b.zip');
+});
 test('zip name', () => {
   assert.equal(safeZipName('my:batch.zip'), 'my_batch.zip');
   assert.equal(safeZipName('  ... '), 'framori-export.zip');
