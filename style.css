@@ -1800,6 +1800,15 @@ progress::-moz-progress-bar {
     color: var(--ink);
 }
 
+.site-footer > p a {
+    color: inherit;
+    text-underline-offset: 3px;
+}
+
+.site-footer > p a:hover strong {
+    color: var(--coral-dark);
+}
+
 .footer-brand {
     display: flex;
     align-items: center;

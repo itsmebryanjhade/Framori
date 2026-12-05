@@ -8,6 +8,7 @@ const publicFiles = [
     'script.js',
     'site.webmanifest',
     'robots.txt',
+    'sitemap.xml',
 ];
 
 await rm(outputDirectory, { recursive: true, force: true });
