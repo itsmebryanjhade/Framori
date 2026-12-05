@@ -1,0 +1,58 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>render check</title>
+<pre id="out"></pre>
+<script type="module">
+const out = document.getElementById('out');
+const log = (line) => { out.textContent += line + '\n'; };
+let failed = false;
+const check = (name, ok) => { if (!ok) failed = true; log((ok ? 'PASS ' : 'FAIL ') + name); };
+
+const canvasBlob = (w, h, paint, type) => {
+  const c = document.createElement('canvas');
+  c.width = w; c.height = h;
+  paint(c.getContext('2d'), w, h);
+  return new Promise((res) => c.toBlob(res, type, 0.9));
+};
+
+try {
+  const { loadPhoto, loadFrameImage, hasTransparency, renderOutput } = await import('../../frame/js/render.js');
+  const { defaultEdit } = await import('../../frame/js/output.js');
+
+  const photoBlob = await canvasBlob(3000, 2000, (g, w, h) => { g.fillStyle = '#2060c0'; g.fillRect(0, 0, w, h); }, 'image/jpeg');
+  const photoFile = new File([photoBlob], 'p.jpg', { type: 'image/jpeg' });
+  const frameBlob = await canvasBlob(1600, 1000, (g, w, h) => {
+    g.fillStyle = '#800080'; g.fillRect(0, 0, w, h); g.clearRect(100, 100, w - 200, h - 200);
+  }, 'image/png');
+  const opaqueBlob = await canvasBlob(50, 50, (g) => { g.fillStyle = '#fff'; g.fillRect(0, 0, 50, 50); }, 'image/png');
+
+  const loaded = await loadPhoto(photoFile);
+  check('loadPhoto size/orientation', loaded.width === 3000 && loaded.height === 2000 && loaded.orientation === 'landscape');
+  check('preview long edge 1200', Math.max(loaded.preview.width, loaded.preview.height) === 1200);
+
+  let rejected = false;
+  try { await loadPhoto(new File(['nope'], 'x.heic', { type: 'image/heic' })); } catch (e) { rejected = e.message === 'The image could not be decoded.'; }
+  check('loadPhoto rejects undecodable file', rejected);
+
+  const frame = await loadFrameImage(frameBlob);
+  const opaque = await loadFrameImage(opaqueBlob);
+  check('hasTransparency true for frame', hasTransparency(frame.image) === true);
+  check('hasTransparency false for opaque', hasTransparency(opaque.image) === false);
+
+  const photo = { ...loaded, file: photoFile, edit: defaultEdit() };
+  const blob = await renderOutput(photo, frame, { resolution: 'photo', format: 'jpeg', quality: 0.9 });
+  const bmp = await createImageBitmap(blob);
+  check('renderOutput 3000x1875', bmp.width === 3000 && bmp.height === 1875);
+  const c = document.createElement('canvas');
+  c.width = bmp.width; c.height = bmp.height;
+  const g = c.getContext('2d');
+  g.drawImage(bmp, 0, 0);
+  const near = (d, t) => d.every((v, i) => i > 2 || Math.abs(v - t[i]) <= 3);
+  check('corner is frame purple', near(g.getImageData(5, 5, 1, 1).data, [128, 0, 128]));
+  check('center is not purple', !near(g.getImageData(1500, 937, 1, 1).data, [128, 0, 128]));
+} catch (e) {
+  failed = true;
+  log('FAIL error: ' + e.message);
+}
+log(failed ? 'SOME FAILED' : 'ALL PASS');
+</script>
