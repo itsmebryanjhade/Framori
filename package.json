@@ -2,10 +2,12 @@
   "name": "framori",
   "version": "1.0.0",
   "private": true,
+  "type": "module",
   "description": "A free, private batch photo framing tool.",
   "scripts": {
     "check": "node scripts/verify.mjs",
-    "build": "node scripts/build.mjs"
+    "build": "node scripts/build.mjs",
+    "test": "node --test tests/"
   },
   "license": "MIT"
 }
