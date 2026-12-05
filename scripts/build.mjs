@@ -19,6 +19,7 @@ for (const file of publicFiles) {
 }
 
 await cp(new URL('assets/', projectRoot), new URL('assets/', outputDirectory), { recursive: true });
+await cp(new URL('frame/', projectRoot), new URL('frame/', outputDirectory), { recursive: true });
 await writeFile(new URL('.nojekyll', outputDirectory), '');
 
-console.log(`Built ${publicFiles.length + 2} release entries in dist/.`);
+console.log(`Built ${publicFiles.length + 3} release entries in dist/.`);

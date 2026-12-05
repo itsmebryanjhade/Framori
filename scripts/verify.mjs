@@ -1,12 +1,18 @@
-import { readFile, access } from 'node:fs/promises';
+import { readFile, readdir, access } from 'node:fs/promises';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 const projectRoot = new URL('../', import.meta.url);
+// Task 9 adds export.js here.
+const frameModules = ['output', 'frames', 'platform', 'steps', 'batch', 'render', 'frame-store', 'app']
+    .map(name => `frame/js/${name}.js`);
 const requiredFiles = [
     'index.html',
     'style.css',
     'script.js',
+    'frame/index.html',
+    'frame/frame.css',
+    ...frameModules,
     'assets/favicon.svg',
     'site.webmanifest',
     'vercel.json',
@@ -25,10 +31,19 @@ for (const file of requiredFiles) {
     }
 }
 
-const html = await readFile(new URL('index.html', projectRoot), 'utf8');
-const css = await readFile(new URL('style.css', projectRoot), 'utf8');
-const javascript = await readFile(new URL('script.js', projectRoot), 'utf8');
-const combined = `${html}\n${css}\n${javascript}`;
+// Missing files are reported above, so read them as empty here.
+const read = file => readFile(new URL(file, projectRoot), 'utf8').catch(() => '');
+
+const html = await read('index.html');
+const css = await read('style.css');
+const javascript = await read('script.js');
+const frameHtml = await read('frame/index.html');
+const frameCss = await read('frame/frame.css');
+const frameScriptFiles = (await readdir(new URL('frame/js/', projectRoot)).catch(() => []))
+    .filter(name => name.endsWith('.js'))
+    .map(name => `frame/js/${name}`);
+const frameJavascript = (await Promise.all(frameScriptFiles.map(read))).join('\n');
+const combined = [html, css, javascript, frameHtml, frameCss, frameJavascript].join('\n');
 
 for (const legacyName of ['FrameBatch', 'framebatch', 'FRAMEBATCH', 'HD Layout', 'LucasAnd', 'layout-generator']) {
     if (combined.includes(legacyName)) failures.push(`Legacy brand reference remains: ${legacyName}`);
@@ -38,26 +53,39 @@ for (const requiredText of ['Framori', 'BRYAN JHADE EBUAN', 'assets/favicon.svg'
     if (!html.includes(requiredText)) failures.push(`Required page content is missing: ${requiredText}`);
 }
 
-const ids = [...html.matchAll(/\bid=["']([^"']+)["']/g)].map(match => match[1]);
-const duplicateIds = [...new Set(ids.filter((id, index) => ids.indexOf(id) !== index))];
-if (duplicateIds.length) failures.push(`Duplicate HTML IDs: ${duplicateIds.join(', ')}`);
+for (const requiredText of ['noindex', 'type="module"']) {
+    if (!frameHtml.includes(requiredText)) failures.push(`frame/index.html is missing: ${requiredText}`);
+}
 
-const referencedIds = [...javascript.matchAll(/getElementById\(["']([^"']+)["']\)/g)].map(match => match[1]);
-const missingIds = [...new Set(referencedIds.filter(id => !ids.includes(id)))];
-if (missingIds.length) failures.push(`JavaScript references missing HTML IDs: ${missingIds.join(', ')}`);
+function checkIds(page, pageHtml, pageJavascript) {
+    const ids = [...pageHtml.matchAll(/\bid=["']([^"']+)["']/g)].map(match => match[1]);
+    const duplicateIds = [...new Set(ids.filter((id, index) => ids.indexOf(id) !== index))];
+    if (duplicateIds.length) failures.push(`${page}: duplicate HTML IDs: ${duplicateIds.join(', ')}`);
 
-const cssWithoutComments = css.replace(/\/\*[\s\S]*?\*\//g, '');
-const openingBraces = (cssWithoutComments.match(/\{/g) || []).length;
-const closingBraces = (cssWithoutComments.match(/\}/g) || []).length;
-if (openingBraces !== closingBraces) failures.push(`CSS braces are unbalanced: ${openingBraces} opening, ${closingBraces} closing`);
+    const referencedIds = [...pageJavascript.matchAll(/getElementById\(["']([^"']+)["']\)/g)].map(match => match[1]);
+    const missingIds = [...new Set(referencedIds.filter(id => !ids.includes(id)))];
+    if (missingIds.length) failures.push(`${page}: JavaScript references missing HTML IDs: ${missingIds.join(', ')}`);
+    return ids.length;
+}
 
-const scriptPath = fileURLToPath(new URL('script.js', projectRoot));
-const syntaxCheck = spawnSync(process.execPath, ['--check', scriptPath], { encoding: 'utf8' });
-if (syntaxCheck.status !== 0) failures.push(`JavaScript syntax check failed:\n${syntaxCheck.stderr.trim()}`);
+// index.html keeps its script.js check until Task 10 removes the old workspace.
+const idCount = checkIds('index.html', html, javascript) + checkIds('frame/index.html', frameHtml, frameJavascript);
+
+for (const [file, source] of [['style.css', css], ['frame/frame.css', frameCss]]) {
+    const withoutComments = source.replace(/\/\*[\s\S]*?\*\//g, '');
+    const openingBraces = (withoutComments.match(/\{/g) || []).length;
+    const closingBraces = (withoutComments.match(/\}/g) || []).length;
+    if (openingBraces !== closingBraces) failures.push(`${file}: CSS braces are unbalanced: ${openingBraces} opening, ${closingBraces} closing`);
+}
+
+for (const file of ['script.js', ...frameScriptFiles]) {
+    const syntaxCheck = spawnSync(process.execPath, ['--check', fileURLToPath(new URL(file, projectRoot))], { encoding: 'utf8' });
+    if (syntaxCheck.status !== 0) failures.push(`JavaScript syntax check failed for ${file}:\n${syntaxCheck.stderr.trim()}`);
+}
 
 if (failures.length) {
     console.error(`Framori verification failed:\n- ${failures.join('\n- ')}`);
     process.exit(1);
 }
 
-console.log(`Framori verification passed: ${ids.length} unique HTML IDs and ${requiredFiles.length} required files checked.`);
+console.log(`Framori verification passed: ${idCount} unique HTML IDs on 2 pages, ${requiredFiles.length} required files and ${frameScriptFiles.length + 1} scripts checked.`);

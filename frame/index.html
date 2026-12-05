@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex">
+    <meta name="theme-color" content="#172033">
+    <title>Frame your photos — Framori</title>
+    <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+    <link rel="manifest" href="../site.webmanifest">
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    <link rel="stylesheet" href="../style.css">
+    <link rel="stylesheet" href="frame.css">
+    <script type="module" src="js/app.js"></script>
+</head>
+<body class="tool-page">
+    <div class="inapp-banner" id="inapp-banner" role="region" aria-label="Browser notice" hidden>
+        <p><strong>For saving to work, open Framori in Chrome or Safari.</strong> Tap ⋯ then Open in browser.</p>
+        <button type="button" id="inapp-dismiss">Dismiss</button>
+    </div>
+
+    <header class="tool-header">
+        <a class="brand" href="../" aria-label="Framori home">
+            <span class="brand-mark small" aria-hidden="true"><svg viewBox="0 0 64 64"><path class="mark-back" d="M14 17h27a6 6 0 0 1 6 6v23H20a6 6 0 0 1-6-6Z"/><path class="mark-front" d="M23 12h27v23a6 6 0 0 1-6 6H17V18a6 6 0 0 1 6-6Z"/><circle cx="43" cy="19" r="3"/></svg></span>
+            <span class="brand-name">Framori</span>
+            <span class="brand-home" aria-hidden="true">‹ Home</span>
+        </a>
+        <ol class="step-indicator" id="step-indicator" aria-label="Steps">
+            <li><span class="step-dot" aria-hidden="true"></span>Frames</li>
+            <li><span class="step-dot" aria-hidden="true"></span>Photos</li>
+            <li><span class="step-dot" aria-hidden="true"></span>Review</li>
+        </ol>
+    </header>
+
+    <main class="tool-main">
+        <section class="tool-step" id="step-frames" aria-labelledby="frames-title">
+            <div class="step-card">
+                <h2 id="frames-title" tabindex="-1">Your frames</h2>
+                <p class="step-lead">Pick the frame for this batch. Frames you add are remembered on this device.</p>
+
+                <ul class="saved-frames" id="saved-frames" aria-label="Saved frames"></ul>
+
+                <label class="switch-row" for="use-for-all">
+                    <span>
+                        <strong>Use this frame for every photo</strong>
+                        <small>Turn off to pick one portrait and one landscape frame.</small>
+                    </span>
+                    <input type="checkbox" role="switch" id="use-for-all" checked>
+                </label>
+
+                <button type="button" class="button button-secondary add-frame" id="add-frame" aria-describedby="frame-help">+ Add a new frame</button>
+                <p class="frame-help" id="frame-help">Transparent PNG · up to 25 MB</p>
+                <input type="file" id="frame-input" class="visually-hidden" tabindex="-1" multiple accept="image/png,.png">
+                <p class="upload-status" id="frames-status" role="status" aria-live="polite"></p>
+            </div>
+            <div class="step-action">
+                <button type="button" class="button button-primary" id="frames-next" disabled>Next: pick photos</button>
+            </div>
+        </section>
+
+        <section class="tool-step" id="step-photos" aria-labelledby="photos-title" hidden>
+            <div class="step-card">
+                <h2 id="photos-title" tabindex="-1">Pick your event photos</h2>
+                <p class="step-lead">Up to 100 from your gallery.</p>
+            </div>
+        </section>
+
+        <section class="tool-step" id="step-review" aria-labelledby="review-title" hidden>
+            <div class="step-card">
+                <h2 id="review-title" tabindex="-1">Review &amp; save</h2>
+                <p class="step-lead">Tap a photo to fix its crop.</p>
+            </div>
+        </section>
+
+        <section class="tool-step" id="step-done" aria-labelledby="done-title" hidden>
+            <div class="step-card">
+                <h2 id="done-title" tabindex="-1">Your photos are ready</h2>
+                <p class="step-lead">Save them to your gallery or send them.</p>
+            </div>
+        </section>
+    </main>
+
+    <template id="frame-card-template">
+        <li class="frame-card">
+            <button type="button" class="frame-pick" aria-pressed="false">
+                <img class="frame-thumb" alt="">
+                <span class="frame-info">
+                    <strong class="frame-name"></strong>
+                    <span class="frame-meta"></span>
+                    <span class="frame-use"></span>
+                </span>
+            </button>
+            <button type="button" class="frame-delete">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>
+            </button>
+        </li>
+    </template>
+</body>
+</html>
