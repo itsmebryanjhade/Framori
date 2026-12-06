@@ -47,6 +47,7 @@ const qualityValue = document.getElementById('quality-value');
 const namingPattern = document.getElementById('naming-pattern');
 const zipNameInput = document.getElementById('zip-name');
 const doneTitle = document.getElementById('done-title');
+const doneStack = document.getElementById('done-stack');
 const doneStatus = document.getElementById('done-status');
 const finishPrimary = document.getElementById('finish-primary');
 const finishSecondary = document.getElementById('finish-secondary');
@@ -570,6 +571,7 @@ async function prepare() {
     if (preparing) return;
     const token = batch.beginPrepare();
     preparedFiles = []; // let the old files go before rendering new ones
+    clearDoneStack();
     setPreparing(true);
     setStatus(reviewStatus, 'Preparing… please wait');
     const settings = {
@@ -590,6 +592,7 @@ async function prepare() {
         return;
     }
     preparedFiles = files;
+    showDoneStack(files);
     batch.markPrepared(token);
     doneTitle.textContent = `${plural(files.length, 'photo')} ready`;
     setStatus(doneStatus, failNote, failures.length ? 'warning' : '');
@@ -640,10 +643,27 @@ async function finish(action) {
     }
 }
 
+// The Done screen's stack: the first three framed photos, offset like the logo's photo and frame.
+function clearDoneStack() {
+    for (const image of doneStack.querySelectorAll('img')) URL.revokeObjectURL(image.src);
+    doneStack.replaceChildren();
+}
+
+function showDoneStack(files) {
+    clearDoneStack();
+    doneStack.append(...files.slice(0, 3).map(file => {
+        const image = document.createElement('img');
+        image.alt = '';
+        image.src = URL.createObjectURL(file);
+        return image;
+    }));
+}
+
 function clearPhotos() {
     for (const photo of photos) photo.preview.close();
     photos.length = 0;
     preparedFiles = [];
+    clearDoneStack();
     reviewNote = '';
     setStatus(photosStatus, '');
     batch.markChanged();

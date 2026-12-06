@@ -58,3 +58,11 @@ test('review keeps the frame uncovered and puts the batch count in the bar', asy
   const card = block(html, 'photo-card-template', '</template>');
   assert.ok(card.indexOf('<canvas') < card.indexOf('class="photo-card-footer"'), 'name and buttons under the photo');
 });
+
+test('done shows a stack of the framed photos, then the finish', async () => {
+  const html = await page('frame/index.html');
+  const done = block(html, 'step-done');
+  assert.ok(done.includes('id="done-stack"'), 'the stack is on the Done screen');
+  assert.ok(done.indexOf('id="done-stack"') < done.indexOf('id="done-title"'), 'stack before the heading');
+  assert.ok(classesOf(html, 'frame-more').includes('link-button'), 'Frame more photos is a quiet link');
+});
