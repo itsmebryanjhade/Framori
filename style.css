@@ -124,13 +124,799 @@ svg {
     transform: translateY(0);
 }
 
+/* ---- Landing: type and tokens from the logo (docs/brand/framori-logo-design-system.md) ---- */
+@font-face {
+    font-family: "Instrument Sans";
+    src: url("assets/fonts/instrument-sans.woff2") format("woff2");
+    font-weight: 400 700;
+    font-style: normal;
+    font-display: swap;
+}
+
+:root {
+    --sans: "Instrument Sans", "Segoe UI Variable", ui-sans-serif, system-ui, sans-serif;
+    --violet-dark: #7053e5;
+    --mint-dark: #1b7a5e;
+    --mint-dot: #7ce3c5;
+    --coral-hover: #ff8a6e;
+    --tile: #e4ddd2;
+    /* the motion layer (assets/motion) reads these */
+    --bg: var(--canvas);
+    --card: var(--paper);
+    --action: var(--coral);
+    --action-ink: var(--ink);
+    --s-2: 8px;
+    --r-btn: 10px;
+}
+
+.landing,
+.landing :is(h1, h2, h3, h4, .brand, button) {
+    font-family: var(--sans);
+}
+
+.credits-page {
+    width: min(calc(100% - 40px), 760px);
+    margin: 0 auto;
+    padding: 141px 0 96px;
+}
+
+.credits-page h1 {
+    margin-bottom: 28px;
+    font-size: clamp(2.2rem, 5vw, 3.2rem);
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    line-height: 1.05;
+}
+
+.credits-page li {
+    margin-bottom: 8px;
+}
+
+/* ---- Navbar ---- */
+html {
+    scroll-padding-top: 84px;
+}
+
+/* a floating bar, contained like the hero's stage and window, instead of a full-width strip */
 .site-header {
+    position: fixed;
+    z-index: 50;
+    top: 12px;
+    right: 0;
+    left: 0;
+    pointer-events: none;
+}
+
+/* three columns, so the links sit dead centre over the centred hero */
+.nav {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 24px;
+    width: min(calc(100% - 32px), 1040px);
+    min-height: 56px;
+    margin: 0 auto;
+    padding: 0 8px;
+    border-radius: 16px;
+    background: rgba(253, 251, 247, 0.94);
+    box-shadow: inset 0 0 0 1px rgba(23, 32, 51, 0.07), 0 8px 24px rgba(23, 32, 51, 0.07), 0 1px 2px rgba(23, 32, 51, 0.05);
+    backdrop-filter: saturate(1.4) blur(14px);
+    pointer-events: auto;
+}
+
+.nav .brand {
+    gap: 10px;
+    font-size: 1.04rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+}
+
+.nav .brand-mark {
+    width: 30px;
+    height: 30px;
+    border-radius: 8px 8px 8px 3px;
+    box-shadow: none;
+}
+
+.nav-links {
+    display: flex;
+    gap: 32px;
+}
+
+.nav-links a {
+    color: var(--ink-soft);
+    font-size: 0.92rem;
+    font-weight: 500;
+    text-decoration: none;
+    transition: color 150ms ease;
+}
+
+.nav-links a:hover {
+    color: var(--ink);
+}
+
+.button-coral {
+    color: var(--ink);
+    background: var(--coral);
+    border-radius: var(--r-btn);
+    font-weight: 600;
+}
+
+.button-coral:hover {
+    background: var(--coral-hover);
+}
+
+.nav .brand {
+    justify-self: start;
+    margin-left: 6px;
+}
+
+/* navy, so the hero's coral button stays the one bright action on the screen */
+.nav .nav-cta {
+    justify-self: end;
+    min-height: 40px;
+    padding: 8px 16px;
+    border-radius: 10px;
+    color: var(--paper);
+    background: var(--ink);
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+.nav .nav-cta:hover {
+    background: #26324a;
+}
+
+.site-header a:focus-visible,
+.hero a:focus-visible,
+.hero button:focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 3px;
+}
+
+.section-kicker {
+    color: var(--coral-dark);
+    font-size: 0.78rem;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+}
+
+/* ---- Hero: centred words over one live window of the tool ---- */
+.wrap {
+    width: min(calc(100% - 48px), var(--max-width));
+    margin-inline: auto;
+}
+
+/* lit studio: a soft light from above on the words, then a warm sweep behind the window (the stage) */
+.hero {
+    background: radial-gradient(70% 55% at 50% -8%, rgba(255, 254, 251, 0.95), rgba(255, 254, 251, 0.45) 45%, rgba(255, 254, 251, 0) 75%);
+    /* the first screen: the header, the words, and the window's top bar peeking at the foot as a preview;
+       the words sit centred between the header and that bar */
+    --stage-top: 24px;
+    --peek: 76px;
+    /* the headline's size; the photo wall reads it to keep clear of the words */
+    --h1: clamp(2.3rem, min(6.2vw, 10.5svh), 6rem);
+    padding-top: 68px;
+    /* the glow reaches past the page's sides; clip keeps it from scrolling sideways without clipping the window's tilt */
+    overflow-x: clip;
+    text-align: center;
+    position: relative;
+    isolation: isolate;
+}
+
+/* the photo wall: prints at the screen's edges, out of focus like a shallow lens, fading toward the
+   middle; each print's place, size (vw), turn, blur and gap from the words come from its style.
+   A print keeps its place by the screen edge unless that would reach the headline (about 10 of its
+   font sizes wide), then it moves out */
+.hero-wall {
+    position: absolute;
+    z-index: -1;
+    top: 0;
+    right: 0;
+    left: 0;
+    height: 100svh;
+    -webkit-mask-image: linear-gradient(90deg, #000 12%, transparent 34%, transparent 66%, #000 88%);
+    mask-image: linear-gradient(90deg, #000 12%, transparent 34%, transparent 66%, #000 88%);
+    pointer-events: none;
+}
+
+.hero-wall img {
+    position: absolute;
+    /* never under the floating header */
+    top: max(var(--y), 84px);
+    width: calc(var(--w) * 1vw);
+    height: auto;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+    border-radius: 4px 16px;
+    opacity: 0.6;
+    filter: blur(var(--b)) saturate(0.85);
+    transform: rotate(var(--r));
+}
+
+.hero-wall .is-left {
+    left: min(var(--x), calc(50% - 5 * var(--h1) - var(--g) - var(--w) * 1vw));
+}
+
+.hero-wall .is-right {
+    right: min(var(--x), calc(50% - 5 * var(--h1) - var(--g) - var(--w) * 1vw));
+}
+
+/* the prints need the room beside the words; tablets keep the plain ground */
+@media (min-width: 761px) and (max-width: 1179px) {
+    .hero-wall {
+        display: none;
+    }
+}
+
+/* phones: the words fill the width, so four prints sit half off the screen's edges, above and
+   below the words (never across them, as on a laptop), and fade out before the middle */
+@media (max-width: 760px) {
+    .hero-wall {
+        -webkit-mask-image: linear-gradient(90deg, #000 14%, transparent 36%, transparent 64%, #000 86%);
+        mask-image: linear-gradient(90deg, #000 14%, transparent 36%, transparent 64%, #000 86%);
+    }
+
+    /* small prints blur to smudges, so a third of the laptop's blur */
+    .hero-wall img {
+        display: none;
+        filter: blur(calc(var(--b) / 3)) saturate(0.85);
+    }
+
+    .hero-wall img:is(:nth-child(1), :nth-child(3), :nth-child(7), :nth-child(9)) {
+        display: block;
+    }
+
+    /* the words are centred at about 48svh and reach about 150px either side of it: the prints
+       end above that or start below it (a print is 1.25 times as tall as it is wide) */
+    .hero-wall img:nth-child(1) { top: calc(48svh - 170px - 40vw); left: -12vw; width: 32vw; }
+    .hero-wall img:nth-child(7) { top: calc(48svh - 162px - 37.5vw); right: -12vw; width: 30vw; }
+    .hero-wall img:nth-child(3) { top: calc(48svh + 150px); left: -14vw; width: 34vw; }
+    .hero-wall img:nth-child(9) { top: calc(48svh + 134px); right: -14vw; width: 34vw; }
+}
+
+/* short phones (an iPhone SE) have no room above the words: the bottom two prints only */
+@media (max-width: 760px) and (max-height: 700px) {
+    .hero-wall img:is(:nth-child(1), :nth-child(7)) {
+        display: none;
+    }
+}
+
+.hero > .wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+/* the screen less the header, the stage's top padding, the tilt's 40px drop and the peek */
+.hero-copy {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    max-width: 1040px;
+    min-height: calc(100svh - 68px - var(--stage-top) - 40px - var(--peek));
+    /* the extra top padding matches the stage padding and the drop below, so the gaps above and below the words are equal */
+    padding-block: calc(clamp(4px, 2svh, 24px) + var(--stage-top) + 40px) clamp(4px, 2svh, 24px);
+}
+
+.hero-meta {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 34px;
+    margin-bottom: clamp(18px, 3svh, 28px);
+    padding: 0 16px;
+    border-radius: 999px;
+    color: var(--ink-soft);
+    background: var(--paper);
+    box-shadow: 0 1px 2px rgba(23, 32, 51, 0.06), inset 0 0 0 1px rgba(23, 32, 51, 0.07);
+    font-size: 0.9rem;
+    font-weight: 500;
+}
+
+.hero-meta span {
+    white-space: nowrap;
+}
+
+/* the narrowest phones keep the two facts that matter; the visitor is already on a phone */
+@media (max-width: 360px) {
+    .hero-meta span:nth-child(3) {
+        display: none;
+    }
+}
+
+/* a small dot between the items, not a typed middle dot */
+.hero-meta span + span::before {
+    display: inline-block;
+    width: 3px;
+    height: 3px;
+    margin-right: 10px;
+    border-radius: 50%;
+    vertical-align: middle;
+    background: var(--muted);
+    content: "";
+}
+
+/* narrow enough that it always sits on two balanced lines, even when short screens shrink the type */
+.hero h1 {
+    max-width: 18ch;
+    margin-bottom: clamp(16px, 2.8svh, 26px);
+    font-size: var(--h1);
+    font-weight: 600;
+    line-height: 1.02;
+    letter-spacing: -0.035em;
+    text-wrap: balance;
+}
+
+.hero-lead {
+    max-width: 50ch;
+    margin-bottom: clamp(26px, 4.4svh, 40px);
+    color: var(--ink-soft);
+    font-size: clamp(1.08rem, min(1.6vw, 2.8svh), 1.36rem);
+    line-height: 1.5;
+    text-wrap: balance;
+}
+
+
+.hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 12px 28px;
+}
+
+.hero-actions .button {
+    min-height: 54px;
+    padding: 14px 28px;
+    font-size: 1.05rem;
+}
+
+.hero-actions .link {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    color: var(--ink);
+    font-size: 1.05rem;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+/* the underline sits under the words; this keeps the tap area 44px tall */
+.hero-actions .link::before {
+    position: absolute;
+    inset: -12px -6px;
+    content: "";
+}
+
+.hero-actions .link::after {
+    display: inline-block;
+    margin-left: var(--s-2);
+    content: "→";
+}
+
+/* the stage: the coral backlight swells behind the window and fades into the page above and below it */
+.hero-stage {
+    position: relative;
+    z-index: 0;
+    width: 100%;
+    padding: var(--stage-top) 24px clamp(72px, 12svh, 140px);
+    perspective: 1250px;
+}
+
+.hero-stage::before,
+.hero-stage::after {
+    position: absolute;
+    z-index: -1;
+    inset: -18% -32% -4%;
+    /* an oval, so no edge of the glow or the grain ever shows */
+    -webkit-mask-image: radial-gradient(50% 50% at 50% 50%, #000 60%, transparent);
+    mask-image: radial-gradient(50% 50% at 50% 50%, #000 60%, transparent);
+    content: "";
+    pointer-events: none;
+}
+
+.hero-stage::after {
+    background: radial-gradient(closest-side, rgba(255, 150, 118, 0.6), rgba(247, 111, 82, 0.3) 50%, rgba(247, 111, 82, 0.1) 78%, rgba(247, 111, 82, 0));
+}
+
+/* grain you only see up close; it sits under the window, never on the photos */
+.hero-stage::before {
+    z-index: 0;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.09 0 0 0 0 0.125 0 0 0 0 0.2 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    opacity: 0.09;
+}
+
+.demo-shell {
+    --tilt: 24deg;
+    z-index: 1;
+    position: relative;
+    width: min(100%, 1000px);
+    margin: 0 auto;
+    transform-origin: 50% 0;
+}
+
+/* the window lies back like a laptop lid and comes flat as the page scrolls; elsewhere it simply sits flat */
+@supports (animation-timeline: scroll()) {
+    @media (prefers-reduced-motion: no-preference) {
+        /* timed by the window's own place on screen: fully tilted where it first peeks, flat once its middle reaches the screen's middle */
+        .demo-shell {
+            animation: hero-tilt linear both;
+            animation-timeline: view();
+            animation-range: entry calc(var(--peek) + 40px) cover 50%;
+        }
+
+        /* the prints drift apart and fade as the window rises */
+        .hero-wall img {
+            animation: hero-wall-drift linear both;
+            animation-timeline: scroll(root);
+            animation-range: 0 55vh;
+        }
+
+        .hero-wall .is-right {
+            --dx: 1;
+        }
+    }
+}
+
+@keyframes hero-wall-drift {
+    to {
+        translate: calc(var(--dx, -1) * 120px) -60px;
+        opacity: 0;
+    }
+}
+
+@keyframes hero-tilt {
+    from {
+        transform: translateY(40px) rotateX(var(--tilt)) scale(0.86);
+    }
+
+    to {
+        transform: none;
+    }
+}
+
+.demo-window {
+    overflow: hidden;
+    border: 1px solid var(--line-strong);
+    border-radius: 16px;
+    background: var(--paper);
+    box-shadow: 0 30px 70px rgba(23, 32, 51, 0.14), 0 2px 6px rgba(23, 32, 51, 0.06);
+    text-align: left;
+}
+
+.demo-bar {
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    width: min(calc(100% - 40px), var(--max-width));
-    margin: 0 auto;
-    padding: 24px 0;
+    gap: 14px;
+    min-height: 52px;
+    padding: 8px 60px 8px 16px;
+    border-bottom: 1px solid var(--line);
+}
+
+.demo-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.92rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+}
+
+.demo-brand .brand-mark {
+    width: 24px;
+    height: 24px;
+    border-radius: 7px 7px 7px 2px;
+    box-shadow: none;
+}
+
+.demo-steps {
+    display: flex;
+    gap: 4px;
+    margin: 0 auto 0 8px;
+    padding: 0;
+    list-style: none;
+}
+
+.demo-steps li {
+    padding: 4px 10px;
+    border-radius: 999px;
+    color: var(--muted);
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+
+.demo-steps .is-current {
+    color: var(--ink);
+    background: var(--canvas);
+    box-shadow: inset 0 0 0 1px var(--line-strong);
+}
+
+.demo-status {
+    display: inline-flex;
+    white-space: nowrap;
+    align-items: center;
+    gap: 8px;
+    color: var(--ink-soft);
+    font-size: 0.84rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+
+.demo-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--mint-dot);
+    box-shadow: 0 0 0 3px rgba(124, 227, 197, 0.3);
+    opacity: 0;
+    transform: scale(0.4);
+    transition: opacity 240ms ease, transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.demo-save {
+    padding: 7px 14px;
+    border-radius: 8px;
+    color: var(--ink-soft);
+    background: var(--tile);
+    font-size: 0.84rem;
+    font-weight: 600;
+    transition: background 240ms ease, color 240ms ease;
+}
+
+.demo-window.is-done .demo-dot {
+    opacity: 1;
+    transform: none;
+}
+
+.demo-window.is-done .demo-save {
+    color: var(--ink);
+    background: var(--coral);
+}
+
+.demo-grid {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 12px;
+    margin: 0;
+    padding: 16px;
+    list-style: none;
+}
+
+/* each photo: the logo's diagonal corners; the frame lands on it */
+.demo-tile {
+    position: relative;
+    overflow: hidden;
+    aspect-ratio: 4 / 5;
+    border-radius: 3px 12px;
+    background: var(--tile);
+}
+
+.demo-tile img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.demo-tile .demo-frame {
+    object-fit: fill;
+    opacity: 0;
+    transform: scale(1.08);
+    transition: opacity 200ms ease, transform 360ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.demo-tile.is-framed .demo-frame {
+    opacity: 1;
+    transform: none;
+}
+
+.demo-pause {
+    position: absolute;
+    top: 4px;
+    right: 6px;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+}
+
+.demo-pause::before {
+    width: 28px;
+    height: 28px;
+    border: 1px solid var(--line-strong);
+    border-radius: 50%;
+    content: "";
+    background:
+        linear-gradient(var(--ink), var(--ink)) 10px 9px / 2px 8px no-repeat,
+        linear-gradient(var(--ink), var(--ink)) 14px 9px / 2px 8px no-repeat,
+        var(--paper);
+}
+
+.demo-pause[aria-pressed="true"]::before {
+    background:
+        conic-gradient(from 60deg at 11px 50%, var(--ink) 0 60deg, transparent 0) 0 0 / 100% 100% no-repeat,
+        var(--paper);
+    clip-path: none;
+}
+
+.demo-pause:hover::before {
+    border-color: var(--ink);
+}
+
+/* the phone's Review screen: a heading and a foot that only phones show */
+.demo-head,
+.demo-foot {
+    display: none;
+}
+
+/* tall portrait tablets: four across, so the twelve photos fill the screen */
+@media (max-width: 980px) and (min-height: 900px) {
+    .demo-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 760px) {
+    .nav {
+        grid-template-columns: 1fr auto;
+    }
+
+    .nav-links {
+        display: none;
+    }
+
+    .demo-shell {
+        --tilt: 14deg;
+    }
+
+    /* the demo becomes the tool's Review screen on a phone: two columns, the heading, and a foot
+       with the progress and Save all, as the tool has them */
+    .demo-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+        padding: 12px 14px;
+    }
+
+    .demo-tile:nth-child(n + 5) {
+        display: none;
+    }
+
+    .demo-bar .demo-status,
+    .demo-bar .demo-save {
+        display: none;
+    }
+
+    /* the steps as the tool's dots: Frames and Photos done, Review named */
+    .demo-steps {
+        align-items: center;
+        gap: 6px;
+        margin: 0 0 0 auto;
+    }
+
+    .demo-steps li {
+        width: 6px;
+        height: 6px;
+        padding: 0;
+        border-radius: 50%;
+        background: var(--ink);
+        font-size: 0;
+    }
+
+    .demo-steps .is-current {
+        width: auto;
+        height: auto;
+        padding: 3px 9px;
+        border-radius: 999px;
+        font-size: 0.74rem;
+    }
+
+    .demo-head {
+        display: grid;
+        gap: 2px;
+        padding: 14px 14px 0;
+    }
+
+    .demo-head strong {
+        font-size: 1.05rem;
+        letter-spacing: -0.02em;
+    }
+
+    .demo-head span {
+        color: var(--muted);
+        font-size: 0.82rem;
+    }
+
+    .demo-foot {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        align-items: center;
+        gap: 10px 12px;
+        padding: 12px 14px 14px;
+        border-top: 1px solid var(--line);
+    }
+
+    .demo-progress {
+        overflow: hidden;
+        height: 4px;
+        border-radius: 999px;
+        background: var(--tile);
+    }
+
+    .demo-progress i {
+        display: block;
+        height: 100%;
+        background: var(--ink);
+        transform: scaleX(var(--framed, 0));
+        transform-origin: 0 50%;
+        transition: transform 240ms ease;
+    }
+
+    .demo-foot .demo-save {
+        grid-column: 1 / -1;
+        padding: 12px;
+        border-radius: 12px;
+        font-size: 0.95rem;
+        text-align: center;
+    }
+}
+
+@media (max-width: 520px) {
+    .nav {
+        width: calc(100% - 24px);
+        min-height: 56px;
+    }
+
+    .nav .nav-cta {
+        min-height: 44px;
+    }
+
+    .wrap {
+        width: calc(100% - 32px);
+    }
+
+
+    .hero {
+        --stage-top: 16px;
+        --peek: 36px; /* the demo's top bar only, as on a laptop */
+    }
+
+    /* as on a laptop: the words centred, and only the demo's top bar peeking at the foot */
+    .hero-copy {
+        padding-block: calc(8px + var(--stage-top) + 40px) 8px;
+    }
+
+    .hero-meta {
+        font-size: 0.8rem;
+    }
+
+    .hero-actions {
+        flex-direction: column;
+        align-self: stretch;
+    }
+
+    .hero-actions .button {
+        width: 100%;
+        min-height: 50px;
+        padding-block: 12px;
+    }
+
+    .hero-stage {
+        padding-inline: 0;
+        padding-bottom: 40px;
+    }
+
+    .demo-bar {
+        min-height: 44px;
+        padding: 6px 52px 6px 12px;
+    }
 }
 
 .brand {
@@ -180,131 +966,6 @@ svg {
     height: 34px;
     border-radius: 10px 10px 10px 4px;
     font-size: 1rem;
-}
-
-.site-nav {
-    display: flex;
-    align-items: center;
-    gap: 32px;
-}
-
-.site-nav a,
-.text-link {
-    color: var(--ink-soft);
-    font-size: 0.93rem;
-    font-weight: 600;
-    text-decoration: none;
-}
-
-.site-nav a {
-    position: relative;
-}
-
-.site-nav a::after {
-    position: absolute;
-    right: 0;
-    bottom: -5px;
-    left: 0;
-    height: 2px;
-    content: "";
-    background: var(--coral);
-    transform: scaleX(0);
-    transform-origin: right;
-    transition: transform 180ms ease;
-}
-
-.site-nav a:hover::after,
-.site-nav a:focus-visible::after {
-    transform: scaleX(1);
-    transform-origin: left;
-}
-
-.nav-cta {
-    padding: 10px 17px;
-    border: 1px solid var(--ink);
-    border-radius: 999px;
-    font-size: 0.88rem;
-    font-weight: 700;
-    text-decoration: none;
-    transition: color 180ms ease, background 180ms ease, transform 180ms ease;
-}
-
-.nav-cta:hover {
-    color: var(--white);
-    background: var(--ink);
-    transform: translateY(-2px);
-}
-
-.hero {
-    display: grid;
-    grid-template-columns: minmax(0, 1.03fr) minmax(420px, 0.97fr);
-    gap: 72px;
-    align-items: center;
-    width: min(calc(100% - 40px), var(--max-width));
-    min-height: 650px;
-    margin: 0 auto;
-    padding: 72px 0 96px;
-}
-
-.eyebrow,
-.section-kicker {
-    color: var(--coral-dark);
-    font-size: 0.78rem;
-    font-weight: 800;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-}
-
-.eyebrow {
-    display: flex;
-    align-items: center;
-    gap: 9px;
-    margin-bottom: 21px;
-}
-
-.eyebrow span {
-    width: 20px;
-    height: 2px;
-    background: var(--coral);
-}
-
-.hero h1 {
-    max-width: 680px;
-    margin-bottom: 25px;
-    font-size: clamp(3.6rem, 7vw, 6.25rem);
-    line-height: 0.98;
-    letter-spacing: -0.065em;
-}
-
-.hero h1 em {
-    position: relative;
-    color: var(--coral);
-    font-style: normal;
-}
-
-.hero h1 em::after {
-    position: absolute;
-    right: 0;
-    bottom: -9px;
-    left: 4px;
-    height: 11px;
-    content: "";
-    opacity: 0.75;
-    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='12' viewBox='0 0 420 12'%3E%3Cpath d='M3 8C105 2 302 2 417 7' stroke='%23f76f52' stroke-width='5' stroke-linecap='round' fill='none'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
-}
-
-.hero-lead {
-    max-width: 610px;
-    margin-bottom: 33px;
-    color: var(--muted);
-    font-size: 1.13rem;
-}
-
-.hero-actions {
-    display: flex;
-    align-items: center;
-    gap: 25px;
-    margin-bottom: 32px;
 }
 
 .button {
@@ -362,294 +1023,472 @@ svg {
     cursor: not-allowed;
 }
 
-.text-link {
-    border-bottom: 1px solid var(--ink);
-}
-
-.trust-list {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 11px 22px;
-    margin: 0;
-    padding: 0;
-    color: var(--ink-soft);
-    list-style: none;
-    font-size: 0.86rem;
-    font-weight: 600;
-}
-
-.trust-list li {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-}
-
-.trust-list svg {
-    width: 16px;
-    height: 16px;
-    fill: none;
-    stroke: var(--mint);
-    stroke-width: 2.5;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-}
-
-.hero-showcase {
-    position: relative;
-    min-height: 510px;
-    border-radius: 48% 52% 44% 56% / 50% 45% 55% 50%;
-    background: #eee8de;
-}
-
-.showcase-orbit {
-    position: absolute;
-    border: 1px solid rgba(23, 32, 51, 0.12);
-    border-radius: 50%;
-}
-
-.orbit-one {
-    inset: 42px 32px;
-    transform: rotate(17deg);
-}
-
-.orbit-two {
-    inset: 82px 64px;
-    transform: rotate(-20deg);
-}
-
-.showcase-card {
-    position: absolute;
-    overflow: hidden;
-    width: 265px;
-    aspect-ratio: 4 / 5;
-    border: 8px solid var(--white);
-    border-radius: 16px;
-    background: #c7c1b7;
-    box-shadow: var(--shadow-lg);
-}
-
-.showcase-back {
-    top: 48px;
-    left: 40px;
-    transform: rotate(-9deg);
-}
-
-.showcase-front {
-    right: 27px;
-    bottom: 35px;
-    transform: rotate(7deg);
-}
-
-.mock-photo {
-    position: absolute;
-    inset: 0;
-}
-
-.mock-photo::before,
-.mock-photo::after {
-    position: absolute;
-    content: "";
-    border-radius: 50%;
-}
-
-.mock-photo-one {
-    background: linear-gradient(155deg, #f6caa9 0 46%, #496e63 46% 67%, #253f3d 67%);
-}
-
-.mock-photo-one::before {
-    top: 76px;
-    left: 80px;
-    width: 100px;
-    height: 165px;
-    border-radius: 55px 55px 30px 30px;
-    background: #e9a77d;
-    box-shadow: -54px 55px 0 -15px #e6ba91, 60px 50px 0 -19px #9c604a;
-}
-
-.mock-photo-two {
-    background: linear-gradient(145deg, #9c8edb 0 45%, #f0b887 45% 70%, #b24e56 70%);
-}
-
-.mock-photo-two::before {
-    top: 70px;
-    left: 72px;
-    width: 112px;
-    height: 175px;
-    border-radius: 60px 60px 35px 35px;
-    background: #efb48c;
-    box-shadow: -60px 60px 0 -18px #694239, 67px 52px 0 -22px #d89572;
-}
-
-.mock-frame {
-    position: absolute;
-    z-index: 1;
-    inset: 13px;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    padding: 15px;
-    border: 3px solid rgba(255, 255, 255, 0.95);
-    color: var(--white);
-    font-family: "Segoe UI Variable Display", "Aptos Display", ui-sans-serif, sans-serif;
-    line-height: 1.03;
-    letter-spacing: 0.08em;
-}
-
-.mock-frame span {
-    font-size: 1rem;
-    font-weight: 800;
-}
-
-.mock-frame small {
-    align-self: flex-end;
-    font-size: 0.55rem;
-    font-weight: 800;
-}
-
-.floating-pill {
-    position: absolute;
-    z-index: 4;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 10px 14px;
-    border: 1px solid rgba(23, 32, 51, 0.08);
-    border-radius: 999px;
-    color: var(--ink);
-    background: rgba(255, 255, 255, 0.93);
-    box-shadow: var(--shadow-sm);
-    font-size: 0.78rem;
-    font-weight: 700;
-    backdrop-filter: blur(8px);
-}
-
-.floating-pill svg {
-    width: 17px;
-    height: 17px;
-    fill: none;
-    stroke: var(--mint);
-    stroke-width: 1.8;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-}
-
-.pill-privacy {
-    top: 36px;
-    right: 4px;
-}
-
-.pill-count {
-    bottom: 25px;
-    left: 0;
-    color: var(--violet);
-}
-
+/* How it works: built like the taste skill's steps: a barely-there card, the words first,
+   then a lit picture that runs off the card's foot. One subgrid keeps titles and pictures level. */
 .how-section {
-    padding: 98px max(20px, calc((100% - var(--max-width)) / 2));
-    background: var(--ink);
+    --p-h: clamp(260px, 20vw, 300px);
+    padding: clamp(80px, 12svh, 128px) max(20px, calc((100% - var(--max-width)) / 2));
 }
 
 .section-heading {
-    max-width: 680px;
-    margin: 0 auto 50px;
-    text-align: center;
-}
-
-.section-heading h2,
-.privacy-copy h2 {
-    margin-bottom: 15px;
-    font-size: clamp(2rem, 4vw, 3.2rem);
-    line-height: 1.1;
-    letter-spacing: -0.045em;
+    max-width: var(--max-width);
+    margin: 0 auto 48px;
 }
 
 .section-heading h2 {
-    color: var(--white);
+    margin: 0;
+    font-size: clamp(2rem, 3.4vw, 3rem);
+    font-weight: 600;
+    line-height: 1.08;
+    letter-spacing: -0.04em;
+    text-wrap: balance;
 }
 
-.section-heading > p:last-child {
-    color: #aeb6c5;
+.section-heading .muted {
+    display: block;
+    color: var(--muted);
 }
 
 .how-grid {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    gap: 18px;
+    gap: 24px;
     max-width: var(--max-width);
     margin: 0 auto;
+    padding: 0;
+    list-style: none;
 }
 
 .how-card {
-    position: relative;
-    min-height: 290px;
-    padding: 31px;
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    border-radius: var(--radius-md);
-    color: var(--white);
-    background: rgba(255, 255, 255, 0.045);
-}
-
-.how-card.featured {
-    background: rgba(124, 92, 255, 0.12);
-    transform: translateY(-12px);
-}
-
-.step-number {
-    position: absolute;
-    top: 25px;
-    right: 27px;
-    color: rgba(255, 255, 255, 0.19);
-    font-family: "Segoe UI Variable Display", "Aptos Display", ui-sans-serif, sans-serif;
-    font-size: 2.1rem;
-    font-weight: 800;
-}
-
-.how-icon {
     display: grid;
-    place-items: center;
-    width: 52px;
-    height: 52px;
-    margin-bottom: 47px;
-    border-radius: 15px;
+    grid-row: span 4;
+    grid-template-rows: subgrid;
+    row-gap: 0;
+    padding: 32px 32px 0;
+    overflow: clip;
+    border: 1px solid rgba(23, 32, 51, 0.08);
+    border-radius: 20px;
+    background: var(--paper);
+    /* a soft shadow under the card, not around it */
+    box-shadow: 0 1px 2px rgba(23, 32, 51, 0.04), 0 22px 40px -20px rgba(23, 32, 51, 0.24);
 }
 
-.how-icon.coral { background: rgba(247, 111, 82, 0.18); color: #ff9a83; }
-.how-icon.violet { background: rgba(124, 92, 255, 0.21); color: #ac9aff; }
-.how-icon.mint { background: rgba(34, 168, 132, 0.18); color: #6fdfbd; }
-
-.how-icon svg {
-    width: 25px;
-    height: 25px;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 1.8;
-    stroke-linecap: round;
-    stroke-linejoin: round;
+.step-num {
+    display: inline-grid;
+    place-items: center;
+    justify-self: start;
+    width: 32px;
+    height: 32px;
+    margin-bottom: 20px;
+    border: 1px solid rgba(23, 32, 51, 0.16);
+    border-radius: 999px;
+    font-size: 0.875rem;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
 }
 
 .how-card h3 {
-    margin-bottom: 9px;
+    margin: 0;
     font-size: 1.2rem;
+    font-weight: 600;
+    line-height: 1.3;
+    letter-spacing: -0.015em;
 }
 
 .how-card p {
-    margin-bottom: 0;
-    color: #aeb6c5;
-    font-size: 0.93rem;
+    max-width: 46ch;
+    margin: 8px 0 0;
+    color: var(--ink-soft);
+    font-size: 1rem;
+    line-height: 1.5;
+}
+
+/* the picture: a soft coral light on sand, no lines of its own, running to the card's foot */
+.how-visual {
+    position: relative;
+    height: var(--p-h);
+    margin-top: 32px;
+    overflow: hidden;
+    border-radius: 12px 12px 0 0;
+    background:
+        radial-gradient(60% 60% at 50% 50%, rgba(247, 111, 82, 0.2), rgba(247, 111, 82, 0) 70%),
+        linear-gradient(#f5efe6, #efe6da);
+}
+
+.how-visual::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: inset 0 0 0 1px rgba(23, 32, 51, 0.06);
+    pointer-events: none;
+}
+
+/* each picture sits whole in the middle of its panel, all three the same size */
+.how-frame,
+.how-result,
+.how-fan {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    height: 78%;
+    aspect-ratio: 4 / 5;
+    translate: -50% -50%;
+}
+
+.how-frame,
+.how-result,
+.how-fan img {
+    overflow: hidden;
+    border-radius: 4px 14px;
+    box-shadow: 0 6px 22px rgba(23, 32, 51, 0.16);
+}
+
+/* the checkerboard shows the frame's middle is see-through */
+.how-frame {
+    background: repeating-conic-gradient(#e7e1d8 0% 25%, #fffdf9 0% 50%) 0 0 / 18px 18px;
+}
+
+.how-frame img,
+.how-result img,
+.how-fan img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.how-frame img,
+.how-result img + img {
+    object-fit: fill;
+}
+
+.how-fan img:nth-child(1) {
+    transform: translateX(-16%) rotate(-7deg) scale(0.86);
+}
+
+.how-fan img:nth-child(2) {
+    transform: translateX(16%) rotate(7deg) scale(0.86);
+}
+
+/* narrower than a laptop: one column, the heading on the cards' left line */
+@media (max-width: 1023px) {
+    .how-grid {
+        grid-template-columns: 1fr;
+        max-width: 560px;
+    }
+
+    .section-heading {
+        max-width: 560px;
+    }
+}
+
+/* tablets: each step is one row, the words left and the picture right, so three steps fit about one screen */
+@media (min-width: 640px) and (max-width: 1023px) {
+    .how-grid,
+    .section-heading {
+        max-width: 760px;
+    }
+
+    .how-card {
+        grid-row: auto;
+        grid-template-rows: auto auto 1fr;
+        grid-template-columns: 1fr 1fr;
+        column-gap: 32px;
+    }
+
+    .how-visual {
+        grid-column: 2;
+        grid-row: 1 / span 3;
+        margin-top: 0;
+    }
+}
+
+@media (max-width: 520px) {
+    .how-card {
+        padding: 24px 24px 0;
+    }
+
+    .how-visual {
+        margin-top: 24px;
+    }
+}
+
+/* the smallest phones: the side photos tuck in closer, the front photo keeps its size */
+@media (max-width: 359px) {
+    .how-fan img:nth-child(1) {
+        transform: translateX(-9%) rotate(-6deg) scale(0.86);
+    }
+
+    .how-fan img:nth-child(2) {
+        transform: translateX(9%) rotate(6deg) scale(0.86);
+    }
+}
+
+/* The close: the frame lands. One print stands large, the org's frame drops onto it, then the view
+   pulls back and it is the middle of a wall of 15 prints, each picking up the same frame. The ground
+   turns navy, the wall dims, the words and the action rise in, and the navy runs into the footer.
+   This first part is the still frame: without the script, and with reduced motion. */
+.close-section {
+    position: relative;
+}
+
+.close-stage {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    place-items: center;
+    min-height: 100svh;
+    padding: 96px 24px;
+    overflow: clip;
+    text-align: center;
+    background: var(--ink);
+}
+
+.close-wall {
+    --w: min(17vw, 20svh);
+    --s: 3;
+    --land: 1.9; /* how oversized the middle frame is when it starts to land */
+    grid-area: 1 / 1;
+    display: grid;
+    grid-template-columns: repeat(5, var(--w));
+    gap: calc(var(--w) * 0.08);
+    opacity: 0.42;
+}
+
+/* the wall is a diamond of 11 different prints, 3, 5, 3, with the selfie in the middle */
+.close-tile:nth-child(1),
+.close-tile:nth-child(9) {
+    grid-column-start: 2;
+}
+
+.close-tile:nth-child(4) {
+    grid-column-start: 1;
+}
+
+.close-tile {
+    position: relative;
+    aspect-ratio: 4 / 5;
+    border-radius: 3px 10px;
+}
+
+.close-tile img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border-radius: inherit;
+    object-fit: cover;
+}
+
+.close-tile > img:first-child {
+    box-shadow: 0 10px 24px rgba(5, 9, 18, 0.28);
+}
+
+.close-tile-frame {
+    object-fit: fill !important;
+}
+
+/* the night's finish: a dark halo behind the words with a faint coral warmth, so the prints ring
+   the words instead of fighting them, and the Privacy panel's fine grain on top. The grain's 5%
+   strength is baked into the image, so the footer's grain below matches it with no seam. */
+.close-stage::after {
+    position: absolute;
+    z-index: 0;
+    inset: 0;
+    content: "";
+    pointer-events: none;
+    background:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.05 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+        radial-gradient(ellipse 30% 22% at 50% 64%, rgba(247, 111, 82, 0.14), rgba(247, 111, 82, 0) 70%),
+        radial-gradient(ellipse 50% 46% at 50% 54%, rgba(23, 32, 51, 0.94), rgba(23, 32, 51, 0.7) 45%, rgba(23, 32, 51, 0) 100%);
+}
+
+.close-copy {
+    position: relative;
+    z-index: 1;
+    grid-area: 1 / 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.close-section h2 {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.06em;
+    margin: 0;
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: -0.045em;
+    text-wrap: balance;
+}
+
+.close-lead {
+    color: rgba(255, 255, 255, 0.7);
+    font-size: clamp(2rem, 4.6vw, 4.25rem);
+}
+
+.close-key {
+    color: var(--white);
+    font-size: clamp(2.6rem, 6.8vw, 6.5rem);
+}
+
+.close-action {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-top: clamp(28px, 4svh, 44px);
+}
+
+.close-action p {
+    margin: 0 0 28px;
+    color: rgba(255, 255, 255, 0.78);
+    font-size: clamp(1.05rem, 1.4vw, 1.2rem);
+    text-wrap: balance;
+}
+
+.close-action .button {
+    min-height: 54px;
+    padding: 14px 28px;
+    font-size: 1.05rem;
+    box-shadow: 0 14px 36px -12px rgba(247, 111, 82, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+}
+
+/* phones: the diamond stands 1, 3, 3, 3, 1 */
+@media (max-width: 639px) {
+    .close-wall {
+        /* five rows are 6.57 print-widths tall: with the nav they fit even a short phone's screen */
+        --w: min(26vw, calc((100svh - 100px) / 6.6));
+        --s: 3;
+        --land: 1.2; /* the middle print starts 78vw wide: its frame stays on the screen */
+        grid-template-columns: repeat(3, var(--w));
+    }
+
+    .close-tile:nth-child(4),
+    .close-tile:nth-child(9) {
+        grid-column-start: auto;
+    }
+
+    .close-tile:nth-child(1),
+    .close-tile:nth-child(11) {
+        grid-column-start: 2;
+    }
+
+    .close-tile:nth-child(2) {
+        grid-column-start: 1;
+    }
+}
+
+/* the scene: assets/js/close-scene.js marks the section live (never with reduced motion) and writes
+   the scroll to --p, smoothed, both ways. The section is three screens tall and its stage stays pinned
+   for two of them; the script holds the page at the end until the scene has finished. Each part plays
+   its own stretch of --p, from --a to --b. */
+.close-section.is-live {
+    --p: 0;
+    height: 400svh; /* two screens of scene, and half a screen of pinned slack at each end */
+}
+
+.is-live .close-stage {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    height: 100dvh; /* the whole screen, also once a phone's address bar has slid away */
+    min-height: 0;
+    padding: 0;
+    padding-top: 68px; /* the floating nav covers the top 68px: centre in the space under it */
+    /* only the ground's colour is a (paused) animation: colour can't be set from --p in older browsers */
+    animation: close-ground 1s linear both paused;
+    animation-delay: calc(var(--p) * -1s);
+}
+
+/* every moving part is placed straight from --p, so the prints, their frames and the words move in
+   the same frame. (Paused keyframes moved by animation-delay let phone browsers draw a frame off its
+   photo, or a row over the next, mid-scene.) --t runs 0 to 1 over each part's stretch, --a to --b */
+.is-live :is(.close-wall, .close-tile-frame, .close-copy, .close-action) {
+    --t: clamp(0, (var(--p) - var(--a)) / (var(--b) - var(--a)), 1);
+}
+
+/* the middle print starts large; the wall pulls back around it, then dims behind the words */
+.is-live .close-wall {
+    --a: 0.3;
+    --b: 0.64;
+    transform: scale(calc(var(--s) - (var(--s) - 1) * var(--t)));
+    opacity: calc(1 - 0.58 * clamp(0, (var(--p) - 0.64) / 0.14, 1));
+}
+
+/* each print on its own layer while the scene moves: the pull back scales finished pictures,
+   instead of redrawing 22 photos and frames at every size, which stuttered in the middle of the
+   scene. At rest the layers go, so the prints are redrawn sharp (the script sets .is-moving) */
+.is-live.is-moving .close-tile,
+.is-live.is-moving .close-tile-frame {
+    will-change: transform, opacity;
+}
+
+/* the other prints come in as the view pulls back */
+.is-live .close-tile:not(.is-centre) {
+    opacity: clamp(0, (var(--p) - 0.3) / 0.14, 1);
+}
+
+/* then each gets the frame, nearest the middle first */
+.is-live .close-tile-frame {
+    --a: calc(0.44 + var(--i) * 0.04);
+    --b: calc(0.52 + var(--i) * 0.04);
+    opacity: var(--t);
+    transform: scale(calc(1.25 - 0.25 * var(--t)));
+}
+
+/* the frame drops from oversized and settles with a slight overshoot: down to 0.97 by 0.252, then
+   back to full size by 0.3 */
+.is-live .is-centre .close-tile-frame {
+    --a: 0.06;
+    --b: 0.252;
+    opacity: var(--t);
+    transform: scale(calc(var(--land) - (var(--land) - 0.97) * var(--t) + 0.03 * clamp(0, (var(--p) - 0.252) / 0.048, 1)));
+}
+
+.is-live .close-copy {
+    --a: 0.79;
+    --b: 0.91;
+    opacity: var(--t);
+    transform: translateY(calc(24px * (1 - var(--t))));
+}
+
+.is-live .close-action {
+    --a: 0.86;
+    --b: 0.97;
+    opacity: var(--t);
+    transform: translateY(calc(20px * (1 - var(--t))));
+}
+
+/* the halo comes in with the night */
+.is-live .close-stage::after {
+    opacity: clamp(0, (var(--p) - 0.64) / 0.16, 1);
+}
+
+/* keyboard users always see the button they are on */
+.is-live .close-copy:focus-within,
+.is-live .close-action:focus-within {
+    opacity: 1 !important;
+    transform: none !important;
+}
+
+@keyframes close-ground {
+    0%, 62% { background-color: var(--canvas); }
+    76%, 100% { background-color: var(--ink); }
 }
 
 .section-kicker {
     margin-bottom: 12px;
 }
 
-.section-kicker.light {
-    color: #ff9a83;
-}
-
 .upload-icon svg,
 .template-placeholder svg,
 .export-icon svg,
-.shield-ring svg {
+.privacy-icon svg,
+.privacy-none svg {
     fill: none;
     stroke: currentColor;
     stroke-width: 1.8;
@@ -1129,72 +1968,274 @@ progress::-moz-progress-bar {
     font-size: 0.72rem;
 }
 
+/* Privacy: one navy panel inside the page width, so the page keeps its dark moment without a full-width edge */
 .privacy-section {
+    padding: clamp(40px, 6svh, 64px) max(20px, calc((100% - var(--max-width)) / 2));
+}
+
+.privacy-panel {
     display: grid;
-    grid-template-columns: 0.65fr 1.35fr;
-    gap: 72px;
+    grid-template-columns: 1fr minmax(0, 460px);
+    gap: clamp(40px, 6vw, 88px);
     align-items: center;
-    padding: 98px max(20px, calc((100% - var(--max-width)) / 2));
+    max-width: var(--max-width);
+    margin: 0 auto;
+    padding: clamp(40px, 6vw, 80px);
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    border-radius: 28px;
     color: var(--white);
-    background: var(--ink);
+    /* a coral light behind the window, a faint mint one in the far corner */
+    background:
+        radial-gradient(40% 65% at 78% 52%, rgba(247, 111, 82, 0.3), rgba(247, 111, 82, 0) 70%),
+        radial-gradient(45% 55% at 0% 0%, rgba(124, 227, 197, 0.12), rgba(124, 227, 197, 0) 70%),
+        linear-gradient(160deg, #1d2843, #141b2c);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), inset 0 0 0 1px rgba(255, 255, 255, 0.05), 0 22px 40px -20px rgba(23, 32, 51, 0.35);
 }
 
-.privacy-visual {
-    display: grid;
-    place-items: center;
-}
-
-.shield-ring {
-    display: grid;
-    place-items: center;
-    width: 210px;
-    height: 210px;
-    border: 1px solid rgba(255, 255, 255, 0.12);
-    border-radius: 50%;
-    color: #6fdfbd;
-    background: radial-gradient(circle, rgba(34, 168, 132, 0.16), transparent 68%);
-    box-shadow: 0 0 0 38px rgba(255, 255, 255, 0.025), 0 0 0 76px rgba(255, 255, 255, 0.018);
-}
-
-.shield-ring svg {
-    width: 75px;
-    height: 75px;
-    stroke-width: 1.25;
-}
-
-.privacy-copy {
-    max-width: 670px;
+/* the hero's fine grain, in white, so the navy reads as a surface and not a flat fill */
+.privacy-panel::before {
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    opacity: 0.06;
+    content: "";
+    pointer-events: none;
 }
 
 .privacy-copy h2 {
-    max-width: 620px;
+    margin: 0;
+    font-size: clamp(2rem, 3.4vw, 3rem);
+    font-weight: 600;
+    line-height: 1.08;
+    letter-spacing: -0.04em;
+    text-wrap: balance;
 }
 
-.privacy-copy > p:not(.section-kicker) {
-    color: #aeb6c5;
+.privacy-copy .muted {
+    display: block;
+    color: rgba(255, 255, 255, 0.6);
 }
 
-.privacy-copy ul {
+.privacy-copy p {
+    max-width: 44ch;
+    margin: 24px 0 0;
+    color: rgba(255, 255, 255, 0.78);
+    font-size: 1.05rem;
+    line-height: 1.55;
+}
+
+.privacy-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 28px;
+    color: var(--white);
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-color: rgba(255, 255, 255, 0.35);
+    text-underline-offset: 6px;
+    transition: text-decoration-color 200ms ease;
+}
+
+.privacy-link span {
+    transition: transform 200ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.privacy-link:hover {
+    text-decoration-color: var(--white);
+}
+
+.privacy-link:hover span {
+    transform: translateX(3px);
+}
+
+.privacy-link:focus-visible {
+    outline: 2px solid var(--white);
+    outline-offset: 4px;
+    border-radius: 4px;
+}
+
+/* a second card peeks from behind the window, so it reads as one of a stack */
+.privacy-stack {
+    position: relative;
+    isolation: isolate;
+}
+
+.privacy-stack::before {
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.07);
+    transform: translateY(-16px) scale(0.92);
+    transform-origin: 50% 0;
+    content: "";
+}
+
+/* the window: the live demo's window, saying plainly what Framori keeps */
+.privacy-window {
+    position: relative;
+    color: var(--ink);
+    box-shadow: 0 30px 60px rgba(5, 9, 18, 0.35);
+}
+
+.privacy-window .demo-bar {
+    justify-content: space-between;
+    padding-right: 16px;
+}
+
+.privacy-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--ink-soft);
+    font-size: 0.84rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.privacy-status i {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--mint-dot);
+    box-shadow: 0 0 0 3px rgba(124, 227, 197, 0.3);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .privacy-status i {
+        animation: privacy-pulse 2.4s ease-out infinite;
+    }
+}
+
+@keyframes privacy-pulse {
+    0% { box-shadow: 0 0 0 0 rgba(124, 227, 197, 0.6); }
+    70%, 100% { box-shadow: 0 0 0 8px rgba(124, 227, 197, 0); }
+}
+
+.privacy-rows {
+    margin: 0;
+    padding: 4px 20px;
+}
+
+.privacy-rows > div {
     display: grid;
-    gap: 9px;
-    margin: 25px 0 0;
-    padding: 0;
-    list-style: none;
-    color: #d6dbe4;
-    font-size: 0.9rem;
+    grid-template-columns: 124px 1fr;
+    gap: 16px;
+    align-items: center;
+    padding: 16px 0;
 }
 
-.privacy-copy li {
+.privacy-rows > div + div {
+    border-top: 1px solid var(--line);
+}
+
+.privacy-rows dt {
     display: flex;
     align-items: center;
     gap: 10px;
+    color: var(--muted);
+    font-size: 0.9rem;
+    font-weight: 500;
 }
 
-.privacy-copy li span {
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    background: var(--mint);
+.privacy-icon {
+    display: inline-grid;
+    flex: none;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 9px 9px 9px 3px;
+    color: var(--ink-soft);
+    background: var(--canvas);
+    box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.privacy-icon svg {
+    width: 16px;
+    height: 16px;
+}
+
+.privacy-rows dd {
+    margin: 0;
+    font-weight: 600;
+}
+
+.privacy-rows small {
+    display: block;
+    margin-top: 2px;
+    color: var(--ink-soft);
+    font-size: 0.9rem;
+    font-weight: 400;
+}
+
+.privacy-none {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 10px 2px 8px;
+    border-radius: 999px;
+    color: var(--mint-dark);
+    background: var(--mint-soft);
+    font-size: 0.85rem;
+}
+
+.privacy-none svg {
+    width: 12px;
+    height: 12px;
+    stroke-width: 2.6;
+}
+
+/* narrower than a laptop: the words, then the window */
+@media (max-width: 1023px) {
+    .privacy-panel {
+        grid-template-columns: 1fr;
+        max-width: 760px;
+    }
+
+    .privacy-window {
+        width: 100%;
+        max-width: 460px;
+    }
+}
+
+@media (max-width: 520px) {
+    .privacy-section {
+        padding-inline: 12px;
+    }
+
+    .privacy-panel {
+        padding: 32px 16px 16px;
+        border-radius: 22px;
+    }
+
+    .privacy-copy {
+        padding-inline: 8px;
+    }
+
+    .privacy-window .demo-bar {
+        flex-wrap: wrap;
+        row-gap: 4px;
+    }
+
+    .privacy-rows {
+        padding-inline: 16px;
+    }
+
+    /* the label above its value, so a narrow window keeps short rows */
+    .privacy-rows > div {
+        grid-template-columns: 1fr;
+        gap: 6px;
+        padding: 14px 0;
+    }
+
+    .privacy-rows dd {
+        padding-left: 40px;
+    }
 }
 
 .site-footer {
@@ -1263,6 +2304,219 @@ progress::-moz-progress-bar {
     color: var(--coral-dark);
 }
 
+/* the landing page's footer carries on the close's night, edge to edge, with the same grain */
+.site-footer--night {
+    color: rgba(255, 255, 255, 0.6);
+    background: var(--ink);
+}
+
+.site-footer--night::before {
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.05 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    content: "";
+    pointer-events: none;
+}
+
+.site-footer--night strong,
+.site-footer--night .footer-brand strong {
+    color: var(--white);
+}
+
+.site-footer--night .copyright a {
+    color: rgba(255, 255, 255, 0.78);
+}
+
+.site-footer--night .footer-legal a:hover strong,
+.site-footer--night .copyright a:hover {
+    color: var(--coral-hover);
+}
+
+.site-footer--night .brand-mark {
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16);
+}
+
+/* the landing footer: the directory, the legal row, then the name set large and cut by the page's
+   edge, ended by the logo's mint dot. It is the quiet second half of the close's navy. */
+.site-footer.site-footer--night {
+    position: relative;
+    isolation: isolate;
+    display: block;
+    width: auto;
+    margin: -1px 0 0; /* overlap the close by a pixel so no light seam shows between the two navies */
+    overflow: clip; /* the name runs past the bottom edge; nothing scrolls below the footer */
+    padding: clamp(72px, 10svh, 112px) max(20px, calc((100% - var(--max-width)) / 2)) 0;
+    font-size: 0.9rem;
+    text-align: left;
+}
+
+.footer-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 48px;
+}
+
+.site-footer--night .footer-brand {
+    align-items: flex-start;
+    justify-content: flex-start;
+    gap: 14px;
+}
+
+.site-footer--night .footer-brand strong {
+    font-family: inherit;
+    font-size: 1.35rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+}
+
+.site-footer--night .footer-brand small {
+    margin-top: 4px;
+    font-size: 0.95rem;
+}
+
+.footer-cols {
+    display: flex;
+    gap: clamp(56px, 9vw, 128px);
+}
+
+.footer-col h2 {
+    margin: 0 0 16px;
+    color: var(--white);
+    font-size: 0.95rem;
+    font-weight: 600;
+    letter-spacing: 0;
+}
+
+.footer-col ul {
+    display: grid;
+    gap: 12px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.footer-col a {
+    padding-bottom: 2px;
+    color: rgba(255, 255, 255, 0.64);
+    font-size: 0.95rem;
+    text-decoration: none;
+    background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
+    transition: color 150ms ease, background-size 260ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+/* the underline draws in on hover */
+.footer-col a:hover,
+.footer-col a:focus-visible {
+    color: var(--white);
+    background-size: 100% 1px;
+}
+
+/* links that leave the site carry a small arrow that nudges out on hover */
+.footer-ext {
+    display: inline-block;
+    margin-left: 4px;
+    font-size: 0.85em;
+    opacity: 0.6;
+    transition: translate 200ms ease, opacity 200ms ease;
+}
+
+.footer-col a:hover .footer-ext {
+    translate: 2px -2px;
+    opacity: 1;
+}
+
+.footer-legal {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 12px 32px;
+    margin-top: clamp(56px, 8svh, 88px);
+    padding-top: 24px;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    font-size: 0.85rem;
+}
+
+.footer-legal a {
+    color: inherit;
+    text-underline-offset: 3px;
+}
+
+.site-footer--night .footer-legal .copyright {
+    text-align: left;
+}
+
+/* the name fills the footer's width (it is 3.25em wide) and fades into the navy at the page's edge */
+.site-footer .footer-name {
+    margin: clamp(40px, 7svh, 72px) 0 -0.12em;
+    font-size: calc(min(100vw - 48px, var(--max-width)) / 3.3);
+    font-weight: 600;
+    line-height: 0.78;
+    letter-spacing: -0.065em;
+    white-space: nowrap;
+    color: transparent;
+    background: linear-gradient(180deg, rgba(255, 253, 249, 0.92) 18%, rgba(255, 253, 249, 0.08) 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    user-select: none;
+}
+
+/* the name rises as the footer comes into view, then the mint dot lands on the i, like the frame
+   lands in the close; without scroll-driven animation, or with reduced motion, it simply stands */
+@supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+        .site-footer--night {
+            view-timeline: --foot block;
+        }
+
+        .footer-name,
+        .footer-dot {
+            animation-timing-function: linear;
+            animation-fill-mode: both;
+            animation-timeline: --foot;
+        }
+
+        .footer-name {
+            animation-name: footer-rise;
+            animation-range: entry 50% entry 92%;
+        }
+
+        .footer-dot {
+            animation-name: footer-dot;
+            animation-range: entry 86% entry 100%;
+        }
+    }
+}
+
+@keyframes footer-rise {
+    from { opacity: 0; transform: translateY(0.2em); }
+    to { opacity: 1; transform: none; }
+}
+
+@keyframes footer-dot {
+    0% { opacity: 0; transform: translateY(-0.5em) scale(1.8); }
+    80% { opacity: 1; transform: scale(0.92); }
+    100% { opacity: 1; transform: none; }
+}
+
+/* the i is dotless, and the logo's mint dot sits where its dot was */
+.footer-i {
+    position: relative;
+}
+
+.footer-dot {
+    position: absolute;
+    top: 0.236em;
+    left: 0.133em;
+    width: 0.14em;
+    height: 0.14em;
+    border-radius: 50%;
+    background: var(--mint-dot);
+    translate: -50% 0;
+}
+
 .upload-zone:focus-visible,
 .button:focus-visible,
 .template-action:focus-visible,
@@ -1272,30 +2526,12 @@ progress::-moz-progress-bar {
 .segmented-control button:focus-visible,
 .editor-button-row button:focus-visible,
 .reset-edit-button:focus-visible,
-#editor-canvas:focus-visible,
-.site-header a:focus-visible,
-.text-link:focus-visible {
+#editor-canvas:focus-visible {
     outline: 3px solid rgba(124, 92, 255, 0.34);
     outline-offset: 4px;
 }
 
 @media (max-width: 980px) {
-    .hero {
-        grid-template-columns: 1fr;
-        gap: 35px;
-        padding-top: 55px;
-    }
-
-    .hero-copy {
-        max-width: 720px;
-    }
-
-    .hero-showcase {
-        width: min(100%, 600px);
-        min-height: 480px;
-        margin: 0 auto;
-    }
-
     
 
     
@@ -1318,42 +2554,6 @@ progress::-moz-progress-bar {
 }
 
 @media (max-width: 760px) {
-    .site-nav {
-        display: none;
-    }
-
-    .hero {
-        min-height: 0;
-        padding: 48px 0 70px;
-    }
-
-    .hero h1 {
-        font-size: clamp(3.1rem, 14vw, 5rem);
-    }
-
-    .hero-showcase {
-        min-height: 420px;
-    }
-
-    .showcase-card {
-        width: 225px;
-    }
-
-    .how-grid {
-        grid-template-columns: 1fr;
-    }
-
-    .how-card {
-        min-height: 0;
-    }
-
-    .how-card.featured {
-        transform: none;
-    }
-
-    .how-icon {
-        margin-bottom: 30px;
-    }
 
     
 
@@ -1413,16 +2613,6 @@ progress::-moz-progress-bar {
         margin-top: 0;
     }
 
-    .privacy-section {
-        grid-template-columns: 1fr;
-        gap: 55px;
-    }
-
-    .shield-ring {
-        width: 150px;
-        height: 150px;
-    }
-
     .site-footer {
         grid-template-columns: 1fr;
         text-align: center;
@@ -1439,56 +2629,11 @@ progress::-moz-progress-bar {
 }
 
 @media (max-width: 520px) {
-    .site-header,
-    .hero,
     .site-footer {
         width: min(calc(100% - 28px), var(--max-width));
     }
 
-    .nav-cta {
-        padding: 8px 12px;
-        font-size: 0.76rem;
-    }
-
-    .hero-actions {
-        align-items: stretch;
-        flex-direction: column;
-    }
-
-    .text-link {
-        align-self: flex-start;
-    }
-
-    .hero-showcase {
-        min-height: 350px;
-    }
-
-    .showcase-card {
-        width: 175px;
-        border-width: 5px;
-    }
-
-    .showcase-back {
-        top: 42px;
-        left: 20px;
-    }
-
-    .showcase-front {
-        right: 15px;
-        bottom: 38px;
-    }
-
-    .floating-pill {
-        padding: 8px 10px;
-        font-size: 0.67rem;
-    }
-
-    .pill-privacy {
-        right: -3px;
-    }
-
-    .how-section,
-    .privacy-section {
+    .how-section {
         padding-inline: 20px;
     }
 
@@ -1553,9 +2698,6 @@ progress::-moz-progress-bar {
         width: 100%;
     }
 
-    .privacy-copy h2 {
-        font-size: 2.2rem;
-    }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1564,6 +2706,7 @@ progress::-moz-progress-bar {
     *::after {
         scroll-behavior: auto !important;
         animation-duration: 0.01ms !important;
+        animation-delay: 0ms !important;
         animation-iteration-count: 1 !important;
         transition-duration: 0.01ms !important;
     }

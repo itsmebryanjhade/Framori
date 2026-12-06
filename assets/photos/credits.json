@@ -1,0 +1,164 @@
+{
+ "note": "Credits for the photographs in this folder: photos.mjs credits prints the footer block for the ones the pages use.",
+ "photos": [
+  {
+   "file": "photo-f83622315.webp",
+   "files": [
+    "photo-f83622315-500.webp",
+    "photo-f83622315-960.webp",
+    "photo-f83622315.webp"
+   ],
+   "id": "f83622315",
+   "alt": "Abby campus students Cacade BBQ 2018-33 (44893430891)",
+   "by": "University of the Fraser Valley",
+   "licence": "CC BY 2.0",
+   "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Abby_campus_students_Cacade_BBQ_2018-33_(44893430891).jpg",
+   "source": "Wikimedia Commons"
+  },
+  {
+   "file": "u-hats.webp",
+   "files": [
+    "u-hats.webp"
+   ],
+   "id": "u-hats",
+   "by": "Pang Yuhao",
+   "licence": "Unsplash License",
+   "licenceUrl": "https://unsplash.com/license",
+   "page": "https://unsplash.com/photos/people-throwing-hats-on-air-_kd5cxwZOK4",
+   "source": "Unsplash"
+  },
+  {
+   "file": "u-caps.webp",
+   "files": [
+    "u-caps.webp"
+   ],
+   "id": "u-caps",
+   "by": "Leon Wu",
+   "licence": "Unsplash License",
+   "licenceUrl": "https://unsplash.com/license",
+   "page": "https://unsplash.com/photos/three-girls-in-graduation-gowns-hold-their-caps-in-the-air-LLfRMRT-9AY",
+   "source": "Unsplash"
+  },
+  {
+   "file": "u-heart.webp",
+   "files": [
+    "u-heart.webp"
+   ],
+   "id": "u-heart",
+   "by": "Hưng Nguyễn",
+   "licence": "Unsplash License",
+   "licenceUrl": "https://unsplash.com/license",
+   "page": "https://unsplash.com/photos/two-graduates-form-a-heart-with-their-hands-aXJ4jO9Q2nk",
+   "source": "Unsplash"
+  },
+  {
+   "file": "u-garden.webp",
+   "files": [
+    "u-garden.webp"
+   ],
+   "id": "u-garden",
+   "by": "Julian Otalora",
+   "licence": "Unsplash License",
+   "licenceUrl": "https://unsplash.com/license",
+   "page": "https://unsplash.com/photos/young-woman-and-man-in-garden-EyMIjQWBdJ0",
+   "source": "Unsplash"
+  },
+  {
+   "file": "u-diplomas.webp",
+   "files": [
+    "u-diplomas.webp"
+   ],
+   "id": "u-diplomas",
+   "by": "Vitaly Gariev",
+   "licence": "Unsplash License",
+   "licenceUrl": "https://unsplash.com/license",
+   "page": "https://unsplash.com/photos/graduates-in-red-gowns-take-a-selfie-with-diplomas--Gu09iRA3cc",
+   "source": "Unsplash"
+  },
+  {
+   "file": "u-friends.webp",
+   "files": [
+    "u-friends.webp"
+   ],
+   "id": "u-friends",
+   "by": "July Brenda Gonzales Callapaza",
+   "licence": "Unsplash License",
+   "licenceUrl": "https://unsplash.com/license",
+   "page": "https://unsplash.com/photos/a-group-of-young-women-standing-next-to-each-other-mGoDbF1XMNw",
+   "source": "Unsplash"
+  },
+  {
+   "file": "u-pyramid.webp",
+   "files": [
+    "u-pyramid.webp"
+   ],
+   "id": "u-pyramid",
+   "by": "nicola dowie",
+   "licence": "Unsplash License",
+   "licenceUrl": "https://unsplash.com/license",
+   "page": "https://unsplash.com/photos/five-people-stacked-in-human-pyramid-5u6QUF7n-3M",
+   "source": "Unsplash"
+  },
+  {
+   "file": "u-backpack.webp",
+   "files": [
+    "u-backpack.webp"
+   ],
+   "id": "u-backpack",
+   "by": "FOTOGRAFÍA EDITORIAL",
+   "licence": "Unsplash License",
+   "licenceUrl": "https://unsplash.com/license",
+   "page": "https://unsplash.com/photos/smiling-woman-with-backpack-and-notebook-alk8VxQSmJs",
+   "source": "Unsplash"
+  },
+  {
+   "file": "u-concert.webp",
+   "files": [
+    "u-concert.webp"
+   ],
+   "id": "u-concert",
+   "by": "Mohammad Rahman",
+   "licence": "Unsplash License",
+   "licenceUrl": "https://unsplash.com/license",
+   "page": "https://unsplash.com/photos/crowd-recording-concert-on-smartphones-XQWeyTwC58Q",
+   "source": "Unsplash"
+  },
+  {
+   "file": "u-graduate.webp",
+   "files": [
+    "u-graduate.webp"
+   ],
+   "id": "u-graduate",
+   "by": "Vitaly Gariev",
+   "licence": "Unsplash License",
+   "licenceUrl": "https://unsplash.com/license",
+   "page": "https://unsplash.com/photos/a-smiling-graduate-in-a-red-cap-and-gown-outdoors-tP666CeG03o",
+   "source": "Unsplash"
+  },
+  {
+   "file": "u-gown.webp",
+   "files": [
+    "u-gown.webp"
+   ],
+   "id": "u-gown",
+   "by": "Green Liu",
+   "licence": "Unsplash License",
+   "licenceUrl": "https://unsplash.com/license",
+   "page": "https://unsplash.com/photos/a-woman-in-a-graduation-gown-standing-outside-of-a-building-8p1cQnu2r20",
+   "source": "Unsplash"
+  },
+  {
+   "file": "u-group.webp",
+   "files": [
+    "u-group.webp"
+   ],
+   "id": "u-group",
+   "by": "Anubhav Shekhar",
+   "licence": "Unsplash License",
+   "licenceUrl": "https://unsplash.com/license",
+   "page": "https://unsplash.com/photos/smiling-group-of-men-_doODZvbOlw",
+   "source": "Unsplash"
+  }
+ ]
+}

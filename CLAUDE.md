@@ -23,6 +23,14 @@ These three skill sets are installed on this machine. Use them on every request 
 - `/graphify` builds a knowledge graph of the project into `graphify-out/`.
 - If `graphify-out/` exists, answer questions about the codebase's structure or file relationships with a graphify query first, then read files.
 
+## Taste Skill ([Leonxlnx/taste-skill](https://github.com/Leonxlnx/taste-skill))
+- Installed globally with `npx skills add Leonxlnx/taste-skill -g -a claude-code`, as the `design-taste-frontend` skill in `~/.claude/skills/design-taste-frontend`.
+- Invoke it before any design work on the landing page (`index.html`), `credits.html` or the look of `/frame/`.
+- Follow its whole run: deal the hero, palette and moments with its scripts, write the copy first, then build.
+- Before you call the page done, run `copy-lint.mjs`, `consistency.mjs` and `gate.mjs`.
+- Its scripts and kit are plain files, so they fit the no-build, no-npm rule. Copy only the assets the page uses.
+- Colours, shapes and type come from the logo. Read `docs/brand/framori-logo-design-system.md` first and pass the logo's colours with `start.mjs brand`; don't deal a palette.
+
 ## Project rules
 - Static site: plain HTML/CSS/ES modules. JSZip 3.10.1 from cdnjs is the only library, and only the tool page (`frame/`) loads it.
 - `npm run check` and `npm test` must pass before a commit. Browser check pages are in `tests/browser/*.check.html`; they are for development only and are not copied to `dist/`.

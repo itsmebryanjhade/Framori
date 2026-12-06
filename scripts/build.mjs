@@ -4,6 +4,7 @@ const outputDirectory = new URL('../dist/', import.meta.url);
 const projectRoot = new URL('../', import.meta.url);
 const publicFiles = [
     'index.html',
+    'credits.html',
     'style.css',
     'site.webmanifest',
     'robots.txt',
