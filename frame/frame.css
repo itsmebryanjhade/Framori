@@ -630,6 +630,17 @@
     margin-bottom: 10px;
 }
 
+/* a phone on its side: the fan and the tall drop area would push the main button under the bar */
+@media (max-height: 480px) {
+    .photo-fan {
+        display: none;
+    }
+
+    .frames-drop {
+        padding-block: 20px;
+    }
+}
+
 .photo-fan i {
     position: absolute;
     bottom: 0;
