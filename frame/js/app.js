@@ -445,6 +445,8 @@ function initPhotosStep() {
     });
     dropZone(photosDrop, addPhotos);
     photosNext.addEventListener('click', () => stepper.go('review'));
+    // go, not history.back(): after "Frame more photos" the entry before Photos is Done
+    document.getElementById('photos-back').addEventListener('click', () => stepper.go('frames'));
 }
 
 // ---- Review step ----

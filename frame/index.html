@@ -69,12 +69,14 @@
                 <h2 id="photos-title" tabindex="-1">Pick your photos. <span class="muted">Up to 100 from your gallery.</span></h2>
 
                 <div class="photos-drop" id="photos-drop">
+                    <span class="photo-fan" aria-hidden="true"><i></i><i></i><i></i></span>
                     <button type="button" class="button button-coral choose-photos" id="choose-photos" aria-describedby="photo-help">Choose from gallery</button>
-                    <p class="frame-help" id="photo-help">JPG, PNG or WebP · up to 50 MB each<span class="drop-hint"> · or drop them here</span></p>
+                    <p class="frame-help" id="photo-help">JPG, PNG or WebP · up to 50 MB each · up to 100<span class="drop-hint"> · or drop them here</span></p>
                 </div>
                 <input type="file" id="photo-input" class="visually-hidden" tabindex="-1" multiple accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp">
                 <p class="upload-status" id="photos-status" role="status" aria-live="polite"></p>
                 <div class="step-bar">
+                    <button type="button" class="link-button bar-back" id="photos-back">Back</button>
                     <button type="button" class="button button-coral" id="photos-next" hidden>Next: review</button>
                 </div>
             </div>

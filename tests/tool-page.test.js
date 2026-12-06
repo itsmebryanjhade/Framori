@@ -35,3 +35,13 @@ test('the frames screen leads with adding a frame', async () => {
   assert.match(switchText, /Use this frame for every photo\. Turn off to pick one portrait and one landscape frame\./);
   assert.match(block(html, 'saved-frames', '</ul>'), /id="add-frame-tile"/);
 });
+
+test('the photos screen is one drop area with a fan of prints and a quiet Back', async () => {
+  const html = await page('frame/index.html');
+  const photos = block(html, 'step-photos');
+  assert.equal((block(photos, 'photos-drop', 'id="choose-photos"').match(/<i>/g) || []).length, 3, 'a fan of three blank prints');
+  assert.match(photos, /class="photo-fan"/);
+  assert.match(photos, /JPG, PNG or WebP · up to 50 MB each · up to 100<span class="drop-hint"> · or drop them here<\/span>/);
+  const bar = photos.slice(photos.indexOf('class="step-bar"'));
+  assert.ok(classesOf(bar, 'photos-back').includes('link-button'), 'Back is a quiet link in the bar');
+});
