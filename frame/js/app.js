@@ -4,7 +4,7 @@ import { STEPS, createStepper } from './steps.js';
 import { openFrameStore } from './frame-store.js';
 import { loadFrameImage, hasTransparency, loadPhoto, drawComposite } from './render.js';
 import { createBatchState } from './batch.js';
-import { MAX_FRAME_BYTES, MAX_PHOTOS, MAX_PHOTO_BYTES, defaultEdit, safeZipName } from './output.js';
+import { MAX_FRAME_BYTES, MAX_PHOTOS, MAX_PHOTO_BYTES, defaultEdit, safeZipName, exampleName } from './output.js';
 import { prepareBatch, downloadEach, downloadZip } from './export.js';
 
 const NOT_SAVED = "Frames can't be saved on this device. They'll work until you close this tab.";
@@ -40,11 +40,10 @@ const prepareProgress = document.getElementById('prepare-progress');
 const prepareCount = document.getElementById('prepare-count');
 const settingsBtn = document.getElementById('settings-btn');
 const settingsDialog = document.getElementById('settings-dialog');
-const exportResolution = document.getElementById('export-resolution');
-const exportFormat = document.getElementById('export-format');
 const exportQuality = document.getElementById('export-quality');
 const qualityValue = document.getElementById('quality-value');
-const namingPattern = document.getElementById('naming-pattern');
+const qualityRow = document.getElementById('quality-row');
+const nameExample = document.getElementById('name-example');
 const zipNameInput = document.getElementById('zip-name');
 const doneTitle = document.getElementById('done-title');
 const doneStack = document.getElementById('done-stack');
@@ -574,13 +573,7 @@ async function prepare() {
     clearDoneStack();
     setPreparing(true);
     setStatus(reviewStatus, 'Preparing… please wait');
-    const settings = {
-        resolution: exportResolution.value,
-        format: exportFormat.value,
-        quality: Number(exportQuality.value) / 100,
-        naming: namingPattern.value,
-    };
-    const { files, failures } = await prepareBatch([...photos], frameFor, settings, (done, total) => {
+    const { files, failures } = await prepareBatch([...photos], frameFor, readSettings(), (done, total) => {
         prepareProgress.value = done / total;
         prepareCount.textContent = `Preparing ${done} of ${total}…`;
     });
@@ -794,23 +787,40 @@ function initEditor() {
 
 // ---- Settings and dialogs ----
 
+const checkedValue = name => settingsDialog.querySelector(`input[name="${name}"]:checked`).value;
+
+function readSettings() {
+    return {
+        resolution: checkedValue('resolution'),
+        format: checkedValue('format'),
+        quality: Number(exportQuality.value) / 100,
+        naming: checkedValue('naming'),
+    };
+}
+
+function updateSettingsView() {
+    const { format, naming } = readSettings();
+    qualityRow.hidden = format === 'png';
+    nameExample.textContent = photos.length ? exampleName(photos[0].file.name, naming, format) : '';
+}
+
 function initSettings() {
     settingsBtn.addEventListener('click', () => {
+        updateSettingsView();
         settingsDialog.showModal();
         stepper.openOverlay();
     });
-    settingsDialog.addEventListener('change', () => batch.markChanged());
+    settingsDialog.addEventListener('change', () => {
+        batch.markChanged();
+        updateSettingsView();
+    });
     exportQuality.addEventListener('input', () => {
         qualityValue.textContent = `${exportQuality.value}%`;
     });
-    exportFormat.addEventListener('change', () => {
-        exportQuality.disabled = exportFormat.value === 'png';
-        exportQuality.closest('.quality-field').classList.toggle('is-disabled', exportQuality.disabled);
-    });
 
-    // Both settings buttons (✕ and Done) just close it; the fields apply as they change.
-    for (const button of settingsDialog.querySelectorAll('button')) {
-        button.addEventListener('click', () => closeDialog(settingsDialog));
+    // ✕ and Done just close it; the fields apply as they change.
+    for (const id of ['settings-close', 'settings-done']) {
+        document.getElementById(id).addEventListener('click', () => closeDialog(settingsDialog));
     }
 
     for (const dialog of [photoEditor, settingsDialog]) {

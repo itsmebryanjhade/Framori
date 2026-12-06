@@ -1030,7 +1030,8 @@ progress::-moz-progress-bar {
 
 /* ---- Editor and settings dialogs ---- */
 
-.photo-editor {
+.photo-editor,
+.settings-dialog {
     width: min(calc(100% - 30px), 980px);
     max-height: min(860px, calc(100vh - 30px));
     padding: 0;
@@ -1043,13 +1044,15 @@ progress::-moz-progress-bar {
 }
 
 /* header and footer stay put; only the body scrolls, so Apply is always reachable */
-.photo-editor[open] {
+.photo-editor[open],
+.settings-dialog[open] {
     display: flex;
     flex-direction: column;
     overflow: hidden;
 }
 
-.photo-editor::backdrop {
+.photo-editor::backdrop,
+.settings-dialog::backdrop {
     background: rgba(14, 20, 32, 0.72);
     backdrop-filter: blur(5px);
 }
@@ -1175,13 +1178,13 @@ progress::-moz-progress-bar {
 }
 
 .zoom-control > span,
-.quality-field > span {
+.setting-label {
     display: flex;
     justify-content: space-between;
 }
 
 .zoom-control > span output,
-.quality-field output {
+.setting-label output {
     color: var(--coral-dark);
     font-weight: 800;
 }
@@ -1190,7 +1193,7 @@ progress::-moz-progress-bar {
     font-size: 0.75rem;
 }
 
-.quality-field input[type="range"],
+#export-quality,
 .zoom-control input[type="range"] {
     width: 100%;
     accent-color: var(--coral);
@@ -1256,68 +1259,160 @@ progress::-moz-progress-bar {
     font-size: 0.72rem;
 }
 
-.settings-dialog {
-    width: min(calc(100% - 30px), 480px);
+.settings-dialog .editor-header h2 {
+    margin: 0;
 }
 
 .export-settings {
     display: grid;
     flex: 1 1 auto;
+    align-content: start;
     min-height: 0;
-    gap: 16px;
+    gap: 24px;
     padding: 22px 26px;
     overflow-y: auto;
 }
 
-.export-field {
-    display: flex;
+.setting {
     min-width: 0;
-    flex-direction: column;
-    gap: 6px;
+    margin: 0;
+    padding: 0;
+    border: 0;
 }
 
-.export-field > span {
+.setting legend,
+.setting-label {
+    padding: 0;
+    color: var(--ink);
+    font-size: 0.9rem;
+    font-weight: 700;
+}
+
+.setting-help {
+    margin: 2px 0 10px;
+    color: var(--muted);
+    font-size: 0.78rem;
+}
+
+/* segmented radio group: the checked option is navy, like the editor's shape control */
+.choice-group {
+    display: grid;
+    grid-auto-columns: 1fr;
+    grid-auto-flow: column;
+    gap: 3px;
+    padding: 3px;
+    border-radius: 10px;
+    background: #ece8e1;
+}
+
+.choice-stack {
+    grid-auto-flow: row;
+}
+
+.choice-group label {
+    position: relative;
+    display: grid;
+}
+
+.choice-group input {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+}
+
+.choice-group span {
+    display: grid;
+    place-items: center;
+    min-height: 44px;
+    padding: 6px 12px;
+    border-radius: 8px;
     color: var(--ink-soft);
-    font-size: 0.8rem;
+    font-size: 0.85rem;
+    font-weight: 700;
+    text-align: center;
+}
+
+.choice-group input:checked + span {
+    color: var(--white);
+    background: var(--ink);
+}
+
+.choice-group input:focus-visible + span {
+    outline: 2px solid var(--coral);
+    outline-offset: 2px;
+}
+
+.name-example {
+    margin: 8px 0 0;
+    overflow: hidden;
+    color: var(--muted);
+    font-size: 0.78rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.name-example span {
+    color: var(--ink);
+    font-weight: 700;
+}
+
+.zip-field {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--ink-soft);
     font-weight: 700;
 }
 
 /* 16px text stops iOS from zooming in on focus */
-.export-field select,
-.export-field input[type="text"] {
-    width: 100%;
+.zip-field input {
+    flex: 1;
+    min-width: 0;
     min-height: 44px;
     padding: 8px 12px;
     border: 1px solid var(--line-strong);
     border-radius: 8px;
     color: var(--ink);
-    background-color: var(--white);
+    background: var(--white);
     font-size: 1rem;
     outline: none;
 }
 
-.export-field select {
-    padding-right: 40px;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23667085' stroke-width='2.25' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m7 10 5 5 5-5'/%3E%3C/svg%3E");
-    background-repeat: no-repeat;
-    background-position: right 14px center;
-    background-size: 16px;
-    appearance: none;
-    -webkit-appearance: none;
-}
-
-.export-field select:hover:not(:disabled),
-.export-field input[type="text"]:hover:not(:disabled) {
-    border-color: #b8aea0;
-}
-
-.export-field select:focus-visible,
-.export-field input[type="text"]:focus-visible {
+.zip-field input:focus-visible {
     border-color: var(--ink);
 }
 
-.quality-field.is-disabled {
-    opacity: 0.45;
+/* a panel on the right from 761px, a sheet from the bottom below */
+.settings-dialog {
+    width: 400px;
+    max-width: 100%;
+    height: 100dvh;
+    max-height: 100dvh;
+    margin: 0 0 0 auto;
+    border-radius: 18px 0 0 18px;
+}
+
+@media (max-width: 760px) {
+    .settings-dialog {
+        width: 100%;
+        height: auto;
+        max-height: 90dvh;
+        margin: auto 0 0;
+        border-radius: 18px 18px 0 0;
+    }
+
+    .settings-dialog[open]::before {
+        content: "";
+        flex: none;
+        align-self: center;
+        width: 40px;
+        height: 4px;
+        margin-top: 8px;
+        border-radius: 2px;
+        background: var(--line-strong);
+    }
 }
 
 @media (max-width: 760px) {
@@ -1362,6 +1457,10 @@ progress::-moz-progress-bar {
     .editor-body,
     .export-settings {
         padding: 18px;
+    }
+
+    .settings-dialog .editor-footer {
+        padding-bottom: max(18px, env(safe-area-inset-bottom));
     }
 
     .editor-footer {

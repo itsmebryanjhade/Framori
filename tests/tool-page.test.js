@@ -66,3 +66,18 @@ test('done shows a stack of the framed photos, then the finish', async () => {
   assert.ok(done.indexOf('id="done-stack"') < done.indexOf('id="done-title"'), 'stack before the heading');
   assert.ok(classesOf(html, 'frame-more').includes('link-button'), 'Frame more photos is a quiet link');
 });
+
+test('settings are radio groups with the same values', async () => {
+  const html = await page('frame/index.html');
+  const dialog = html.slice(html.indexOf('id="settings-dialog"'), html.indexOf('</dialog>', html.indexOf('id="settings-dialog"')));
+  assert.doesNotMatch(dialog, /<select/);
+  const values = (name) => [...dialog.matchAll(new RegExp(`name="${name}" value="([^"]+)"`, 'g'))].map((m) => m[1]);
+  assert.deepEqual(values('resolution'), ['social', 'photo', 'frame']);
+  assert.deepEqual(values('format'), ['jpeg', 'png']);
+  assert.deepEqual(values('naming'), ['original', 'sequence']);
+  for (const text of ['2048 px · best for Facebook', 'Full size of the photo', 'Size of the frame', 'Photo name + framed', 'Numbered', 'Settings apply to every photo in this batch.'])
+    assert.ok(dialog.includes(text), text);
+  assert.match(dialog, /id="quality-row"/);
+  assert.match(dialog, /id="name-example"/);
+  assert.match(dialog, /id="zip-name"[\s\S]*?\.zip/);
+});

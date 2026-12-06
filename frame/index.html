@@ -177,48 +177,57 @@
         </div>
     </dialog>
 
-    <dialog class="photo-editor settings-dialog" id="settings-dialog" aria-labelledby="settings-title">
+    <dialog class="settings-dialog" id="settings-dialog" aria-labelledby="settings-title">
         <div class="editor-header">
             <h2 id="settings-title">Output settings</h2>
-            <button type="button" class="icon-button" aria-label="Close settings">
+            <button type="button" class="icon-button" id="settings-close" aria-label="Close settings">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
             </button>
         </div>
         <div class="export-settings">
-            <label class="export-field">
-                <span>Size</span>
-                <select id="export-resolution">
-                    <option value="social" selected>2048 px long edge (Facebook)</option>
-                    <option value="photo">Best from photo</option>
-                    <option value="frame">Frame dimensions</option>
-                </select>
-            </label>
-            <label class="export-field">
-                <span>Format</span>
-                <select id="export-format">
-                    <option value="jpeg">JPG</option>
-                    <option value="png">PNG</option>
-                </select>
-            </label>
-            <label class="export-field quality-field">
-                <span>JPG quality <output id="quality-value" for="export-quality">92%</output></span>
+            <fieldset class="setting">
+                <legend>Size</legend>
+                <p class="setting-help">How big each saved photo is.</p>
+                <div class="choice-group choice-stack">
+                    <label><input type="radio" name="resolution" value="social" checked><span>2048 px · best for Facebook</span></label>
+                    <label><input type="radio" name="resolution" value="photo"><span>Full size of the photo</span></label>
+                    <label><input type="radio" name="resolution" value="frame"><span>Size of the frame</span></label>
+                </div>
+            </fieldset>
+            <fieldset class="setting">
+                <legend>Format</legend>
+                <p class="setting-help">JPG files are smaller. PNG keeps every pixel.</p>
+                <div class="choice-group">
+                    <label><input type="radio" name="format" value="jpeg" checked><span>JPG</span></label>
+                    <label><input type="radio" name="format" value="png"><span>PNG</span></label>
+                </div>
+            </fieldset>
+            <div class="setting" id="quality-row">
+                <label class="setting-label" for="export-quality">JPG quality <output id="quality-value" for="export-quality">92%</output></label>
+                <p class="setting-help">Higher looks sharper and makes bigger files.</p>
                 <input type="range" id="export-quality" min="70" max="100" value="92" step="1">
-            </label>
-            <label class="export-field">
-                <span>File naming</span>
-                <select id="naming-pattern">
-                    <option value="original">Original name + framed</option>
-                    <option value="sequence">framori_001</option>
-                </select>
-            </label>
-            <label class="export-field">
-                <span>ZIP filename</span>
-                <input type="text" id="zip-name" value="framori-export" maxlength="80" spellcheck="false">
-            </label>
+            </div>
+            <fieldset class="setting">
+                <legend>File names</legend>
+                <p class="setting-help">What each saved photo is called.</p>
+                <div class="choice-group">
+                    <label><input type="radio" name="naming" value="original" checked><span>Photo name + framed</span></label>
+                    <label><input type="radio" name="naming" value="sequence"><span>Numbered</span></label>
+                </div>
+                <p class="name-example">For example <span id="name-example"></span></p>
+            </fieldset>
+            <div class="setting">
+                <label class="setting-label" for="zip-name">ZIP file name</label>
+                <p class="setting-help">The name of the one download with every photo.</p>
+                <div class="zip-field">
+                    <input type="text" id="zip-name" value="framori-export" maxlength="80" spellcheck="false">
+                    <span>.zip</span>
+                </div>
+            </div>
         </div>
         <div class="editor-footer">
             <p>Settings apply to every photo in this batch.</p>
-            <button type="button" class="button button-coral">Done</button>
+            <button type="button" class="button button-coral" id="settings-done">Done</button>
         </div>
     </dialog>
 
