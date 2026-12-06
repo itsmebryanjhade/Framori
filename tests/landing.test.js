@@ -148,3 +148,16 @@ test('the close\'s prints get their own layers only while the scene moves, so th
   const js = await page('assets/js/close-scene.js');
   assert.match(js, /classList\.toggle\('is-moving'/);
 });
+
+test('the closing words keep side margins while the scene plays', async () => {
+  const css = await page('style.css');
+  const live = css.slice(css.indexOf('.is-live .close-stage {'), css.indexOf('}', css.indexOf('.is-live .close-stage {')));
+  assert.match(live, /padding: 68px 24px 0;/, 'only the top padding changes for the nav; the sides keep 24px');
+  assert.doesNotMatch(live, /padding: 0;/);
+});
+
+test('on phones the hero and the closing words share the 20px side margin', async () => {
+  const css = await page('style.css');
+  assert.match(css, /@media \(max-width: 520px\) \{[\s\S]*?\.wrap \{\s*width: calc\(100% - 40px\);/, 'hero: 20px each side');
+  assert.match(css, /\.close-stage,\s*\.is-live \.close-stage \{\s*padding-inline: 20px;/, 'closing: 20px each side, also while the scene plays');
+});

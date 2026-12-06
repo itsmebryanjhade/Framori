@@ -880,7 +880,7 @@ html {
     }
 
     .wrap {
-        width: calc(100% - 32px);
+        width: calc(100% - 40px);
     }
 
     .hero {
@@ -1385,8 +1385,7 @@ html {
     height: 100svh;
     height: 100dvh; /* the whole screen, also once a phone's address bar has slid away */
     min-height: 0;
-    padding: 0;
-    padding-top: 68px; /* the floating nav covers the top 68px: centre in the space under it */
+    padding: 68px 24px 0; /* the floating nav covers the top 68px: centre in the space under it */
     /* only the ground's colour is a (paused) animation: colour can't be set from --p in older browsers */
     animation: close-ground 1s linear both paused;
     animation-delay: calc(var(--p) * -1s);
@@ -2057,6 +2056,12 @@ html {
     }
 
     .how-section {
+        padding-inline: 20px;
+    }
+
+    /* the same 20px phone margin as the sections above */
+    .close-stage,
+    .is-live .close-stage {
         padding-inline: 20px;
     }
 }
