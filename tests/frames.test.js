@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  orientationOf, shapeLabel, sortByLastUsed, frameIdFor, selectionReady, missingOrientations
+  orientationOf, shapeLabel, sortByLastUsed, frameIdFor, selectionReady, missingOrientations, framesNextHint
 } from '../frame/js/frames.js';
 
 test('shapeLabel names common ratios', () => {
@@ -42,4 +42,12 @@ test('sortByLastUsed is newest first and does not mutate', () => {
   const input = [{ lastUsed: 1 }, { lastUsed: 3 }];
   assert.deepEqual(sortByLastUsed(input).map((f) => f.lastUsed), [3, 1]);
   assert.deepEqual(input.map((f) => f.lastUsed), [1, 3]);
+});
+
+test('next hint says why Next is off', () => {
+  assert.equal(framesNextHint(0, { mode: 'all', allId: null }), 'Pick a frame first');
+  assert.equal(framesNextHint(2, { mode: 'all', allId: null }), 'Pick a frame');
+  assert.equal(framesNextHint(2, { mode: 'all', allId: 'a' }), '');
+  assert.equal(framesNextHint(1, { mode: 'split', portraitId: null, landscapeId: 'b' }), '');
+  assert.equal(framesNextHint(1, { mode: 'split', portraitId: null, landscapeId: null }), 'Pick a frame');
 });

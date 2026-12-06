@@ -28,3 +28,9 @@ export const selectionReady = (selection) =>
 
 export const missingOrientations = (selection, orientations) =>
   [...orientations].filter((orientation) => !frameIdFor(selection, orientation));
+
+// Why Next is disabled on the Frames screen, or '' when it is enabled.
+export const framesNextHint = (frameCount, selection) => {
+  if (selectionReady(selection)) return '';
+  return frameCount ? 'Pick a frame' : 'Pick a frame first';
+};

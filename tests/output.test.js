@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { defaultEdit, constrainOutputSize, photoLimitedSize, outputSize, outputName, safeZipName } from '../frame/js/output.js';
+import { defaultEdit, constrainOutputSize, photoLimitedSize, outputSize, outputName, safeZipName, extensionFor, exampleName } from '../frame/js/output.js';
 
 const edit = (o = {}) => ({ ...defaultEdit(), ...o });
 
@@ -34,4 +34,11 @@ test('backslash is sanitized', () => {
 test('zip name', () => {
   assert.equal(safeZipName('my:batch.zip'), 'my_batch.zip');
   assert.equal(safeZipName('  ... '), 'framori-export.zip');
+});
+
+test('extension and example name', () => {
+  assert.equal(extensionFor('jpeg'), 'jpg');
+  assert.equal(extensionFor('png'), 'png');
+  assert.equal(exampleName('u-diplomas.jpg', 'original', 'jpeg'), 'u-diplomas_framed.jpg');
+  assert.equal(exampleName('IMG_9.webp', 'sequence', 'png'), 'framori_001.png');
 });

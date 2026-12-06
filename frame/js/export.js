@@ -1,5 +1,5 @@
 import { renderOutput } from './render.js';
-import { outputName } from './output.js';
+import { outputName, extensionFor } from './output.js';
 
 const ZIP_MISSING = 'The ZIP library did not load. Check your connection and refresh the page.';
 
@@ -8,7 +8,7 @@ export async function prepareBatch(items, frameFor, settings, onProgress) {
     const files = [];
     const failures = [];
     const usedNames = new Set();
-    const extension = settings.format === 'png' ? 'png' : 'jpg';
+    const extension = extensionFor(settings.format);
     for (const [index, item] of items.entries()) {
         try {
             const blob = await renderOutput(item, await frameFor(item), settings);

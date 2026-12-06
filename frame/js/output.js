@@ -82,3 +82,9 @@ export function safeZipName(value) {
     .slice(0, 80);
   return `${cleanName || 'framori-export'}.zip`;
 }
+
+export const extensionFor = (format) => (format === 'png' ? 'png' : 'jpg');
+
+// The first output name of a batch, shown as a live example in settings.
+export const exampleName = (fileName, naming, format) =>
+  outputName(fileName, 0, naming, new Set(), extensionFor(format));
