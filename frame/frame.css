@@ -1127,10 +1127,8 @@ progress::-moz-progress-bar {
     flex-direction: column;
     justify-content: center;
     padding: 18px;
-    border-radius: 17px;
-    background: #ece8e1;
-    background-image: radial-gradient(rgba(23, 32, 51, 0.08) 0.7px, transparent 0.7px);
-    background-size: 7px 7px;
+    border-radius: 4px 18px;
+    background: repeating-conic-gradient(#e7e1d8 0% 25%, #fffdf9 0% 50%) 0 0 / 18px 18px;
 }
 
 #editor-canvas {
@@ -1175,6 +1173,7 @@ progress::-moz-progress-bar {
     margin-bottom: 8px;
     color: var(--ink-soft);
     font-size: 0.78rem;
+    font-weight: 700;
 }
 
 .zoom-control > span,
@@ -1207,9 +1206,7 @@ progress::-moz-progress-bar {
     background: #ece8e1;
 }
 
-.segmented-control button,
-.editor-button-row button,
-.reset-edit-button {
+.segmented-control button {
     min-height: 38px;
     border: 0;
     border-radius: 8px;
@@ -1232,20 +1229,13 @@ progress::-moz-progress-bar {
     gap: 8px;
 }
 
-.editor-button-row button {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
-    border: 1px solid var(--line-strong);
-    background: var(--white);
+.editor-button-row .button {
+    padding: 10px 12px;
 }
 
-.reset-edit-button {
+#reset-edit {
+    align-self: flex-start;
     margin-top: auto;
-    border: 1px solid #f3c4bf;
-    color: var(--danger);
-    background: var(--danger-soft);
 }
 
 .editor-footer {
@@ -1425,16 +1415,24 @@ progress::-moz-progress-bar {
         grid-template-columns: 1fr 1fr;
     }
 
-    .reset-edit-button {
+    #reset-edit {
         margin-top: 0;
+    }
+
+    /* a full-screen sheet; only the body scrolls, so Apply stays pinned */
+    .photo-editor {
+        width: 100%;
+        max-width: 100%;
+        height: 100dvh;
+        max-height: 100dvh;
+        margin: 0;
+        border-radius: 0;
     }
 }
 
 @media (max-width: 520px) {
     .icon-button,
-    .segmented-control button,
-    .editor-button-row button,
-    .reset-edit-button {
+    .segmented-control button {
         min-height: 44px;
     }
 
@@ -1444,12 +1442,6 @@ progress::-moz-progress-bar {
 
     .editor-controls {
         grid-template-columns: 1fr;
-    }
-
-    .photo-editor {
-        width: calc(100% - 16px);
-        max-height: calc(100vh - 16px);
-        border-radius: 18px;
     }
 
     .editor-header,

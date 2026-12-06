@@ -81,3 +81,13 @@ test('settings are radio groups with the same values', async () => {
   assert.match(dialog, /id="name-example"/);
   assert.match(dialog, /id="zip-name"[\s\S]*?\.zip/);
 });
+
+test('the crop editor is titled for the job and its buttons match the tool', async () => {
+  const html = await page('frame/index.html');
+  const editor = block(html, 'photo-editor', '</dialog>');
+  assert.match(block(html, 'editor-title', '</h2>'), /Adjust the crop/);
+  assert.doesNotMatch(editor, /section-kicker/);
+  assert.deepEqual(classesOf(html, 'reset-edit'), ['link-button']);
+  for (const id of ['rotate-left', 'rotate-right']) assert.ok(classesOf(html, id).includes('button-secondary'), id);
+  assert.ok(classesOf(html, 'apply-edit').includes('button-coral'));
+});
