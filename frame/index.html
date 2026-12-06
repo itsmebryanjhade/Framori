@@ -34,9 +34,9 @@
 
     <main class="tool-main">
         <section class="tool-step" id="step-frames" aria-labelledby="frames-title">
-            <div class="step-card">
-                <h2 id="frames-title" tabindex="-1">Your frames</h2>
-                <p class="step-lead">Pick the frame for this batch. Frames you add are remembered on this device; remove them here or by clearing site data.</p>
+            <div class="step-window">
+                <h2 id="frames-title" tabindex="-1">Add your frame. <span class="muted">A transparent PNG, saved on this device.</span></h2>
+                <p class="step-lead">Pick the frame for this batch. Remove a saved frame here, or by clearing site data.</p>
 
                 <ul class="saved-frames" id="saved-frames" aria-label="Saved frames"></ul>
 
@@ -52,31 +52,30 @@
                 <p class="frame-help" id="frame-help">Transparent PNG · up to 25 MB</p>
                 <input type="file" id="frame-input" class="visually-hidden" tabindex="-1" multiple accept="image/png,.png">
                 <p class="upload-status" id="frames-status" role="status" aria-live="polite"></p>
-            </div>
-            <div class="step-action">
-                <button type="button" class="button button-primary" id="frames-next" disabled>Next: pick photos</button>
+                <div class="step-bar">
+                    <button type="button" class="button button-coral" id="frames-next" disabled>Next: pick photos</button>
+                </div>
             </div>
         </section>
 
         <section class="tool-step" id="step-photos" aria-labelledby="photos-title" hidden>
-            <div class="step-card">
-                <h2 id="photos-title" tabindex="-1">Pick your event photos</h2>
-                <p class="step-lead">Up to 100 from your gallery.</p>
+            <div class="step-window">
+                <h2 id="photos-title" tabindex="-1">Pick your photos. <span class="muted">Up to 100 from your gallery.</span></h2>
 
                 <div class="photos-drop" id="photos-drop">
-                    <button type="button" class="button button-primary choose-photos" id="choose-photos" aria-describedby="photo-help">Choose from gallery</button>
+                    <button type="button" class="button button-coral choose-photos" id="choose-photos" aria-describedby="photo-help">Choose from gallery</button>
                     <p class="frame-help" id="photo-help">JPG, PNG or WebP · up to 50 MB each<span class="drop-hint"> · or drop them here</span></p>
                 </div>
                 <input type="file" id="photo-input" class="visually-hidden" tabindex="-1" multiple accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp">
                 <p class="upload-status" id="photos-status" role="status" aria-live="polite"></p>
-            </div>
-            <div class="step-action">
-                <button type="button" class="button button-primary" id="photos-next" hidden>Next: review</button>
+                <div class="step-bar">
+                    <button type="button" class="button button-coral" id="photos-next" hidden>Next: review</button>
+                </div>
             </div>
         </section>
 
         <section class="tool-step" id="step-review" aria-labelledby="review-title" hidden>
-            <div class="step-card">
+            <div class="step-window">
                 <div class="review-head">
                     <div>
                         <h2 id="review-title" tabindex="-1">Review &amp; save</h2>
@@ -87,25 +86,27 @@
                 <p class="upload-status" id="review-status" role="status" aria-live="polite"></p>
                 <ul id="review-grid" aria-label="Your photos"></ul>
                 <button type="button" class="button button-secondary add-more" id="add-more">+ Add more photos</button>
-            </div>
-            <div class="step-action">
-                <progress id="prepare-progress" max="1" value="0" aria-label="Preparing photos" hidden></progress>
-                <button type="button" class="button button-primary" id="prepare-btn" disabled>Prepare photos</button>
+                <div class="step-bar">
+                    <progress id="prepare-progress" max="1" value="0" aria-label="Preparing photos" hidden></progress>
+                    <button type="button" class="button button-coral" id="prepare-btn" disabled>Prepare photos</button>
+                </div>
             </div>
         </section>
 
         <section class="tool-step" id="step-done" aria-labelledby="done-title" hidden>
-            <div class="step-card">
+            <div class="step-window">
                 <h2 id="done-title" tabindex="-1">Your photos are ready</h2>
                 <p class="step-lead">Save them to your gallery or send them.</p>
-                <div class="finish-actions">
-                    <button type="button" class="button button-primary" id="finish-primary"></button>
-                    <button type="button" class="button button-secondary" id="finish-secondary"></button>
-                </div>
-                <p class="upload-status" id="done-status" role="status" aria-live="polite"></p>
-                <div class="done-more">
-                    <button type="button" class="button button-secondary" id="frame-more">Frame more photos</button>
-                    <button type="button" class="link-button" id="start-over">Start over</button>
+                <div class="step-bar">
+                    <div class="finish-actions">
+                        <button type="button" class="button button-coral" id="finish-primary"></button>
+                        <button type="button" class="button button-secondary" id="finish-secondary"></button>
+                    </div>
+                    <p class="upload-status" id="done-status" role="status" aria-live="polite"></p>
+                    <div class="done-more">
+                        <button type="button" class="button button-secondary" id="frame-more">Frame more photos</button>
+                        <button type="button" class="link-button" id="start-over">Start over</button>
+                    </div>
                 </div>
             </div>
         </section>
@@ -114,7 +115,6 @@
     <dialog class="photo-editor" id="photo-editor" aria-labelledby="editor-title">
         <div class="editor-header">
             <div>
-                <p class="section-kicker">Photo editor</p>
                 <h2 id="editor-title">Adjust your crop</h2>
                 <p id="editor-file-name"></p>
             </div>
@@ -157,7 +157,7 @@
         </div>
         <div class="editor-footer">
             <p>Changes are applied only inside this browser session.</p>
-            <button type="button" class="button button-primary" id="apply-edit">Apply changes</button>
+            <button type="button" class="button button-coral" id="apply-edit">Apply changes</button>
         </div>
     </dialog>
 
@@ -202,7 +202,7 @@
         </div>
         <div class="editor-footer">
             <p>Settings apply to every photo in this batch.</p>
-            <button type="button" class="button button-primary">Done</button>
+            <button type="button" class="button button-coral">Done</button>
         </div>
     </dialog>
 
