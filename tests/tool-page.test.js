@@ -23,3 +23,15 @@ test('the tool shares the landing look', async () => {
   assert.doesNotMatch(css, /var\(--violet/, 'no violet on controls');
   assert.equal((html.match(/class="step-bar"/g) || []).length, 4, 'every step has a bottom bar');
 });
+
+test('the frames screen leads with adding a frame', async () => {
+  const html = await page('frame/index.html');
+  const drop = block(html, 'frames-drop', '</div>');
+  assert.match(drop, /id="add-frame"[^>]*>Choose a PNG frame</);
+  assert.match(drop, /Transparent PNG · up to 25 MB/);
+  assert.match(tagOf(html, 'frames-next'), /aria-describedby="frames-hint"/);
+  assert.match(html, /id="frames-hint"/);
+  const switchText = block(html, 'use-for-all-row', '</label>').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ');
+  assert.match(switchText, /Use this frame for every photo\. Turn off to pick one portrait and one landscape frame\./);
+  assert.match(block(html, 'saved-frames', '</ul>'), /id="add-frame-tile"/);
+});

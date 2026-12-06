@@ -38,22 +38,28 @@
                 <h2 id="frames-title" tabindex="-1">Add your frame. <span class="muted">A transparent PNG, saved on this device.</span></h2>
                 <p class="step-lead">Pick the frame for this batch. Remove a saved frame here, or by clearing site data.</p>
 
-                <ul class="saved-frames" id="saved-frames" aria-label="Saved frames"></ul>
+                <div class="frames-drop" id="frames-drop">
+                    <button type="button" class="button button-coral" id="add-frame" aria-describedby="frame-help">Choose a PNG frame</button>
+                    <p class="frame-help" id="frame-help">Transparent PNG · up to 25 MB<span class="drop-hint"> · or drop it here</span></p>
+                </div>
 
-                <label class="switch-row" for="use-for-all">
+                <ul class="saved-frames" id="saved-frames" aria-label="Saved frames" hidden>
+                    <li class="frame-add"><button type="button" class="frame-add-button" id="add-frame-tile"><span aria-hidden="true">+</span> Add frame</button></li>
+                </ul>
+
+                <label class="switch-row" id="use-for-all-row" for="use-for-all" hidden>
                     <span>
-                        <strong>Use this frame for every photo</strong>
+                        <strong>Use this frame for every photo.</strong>
                         <small>Turn off to pick one portrait and one landscape frame.</small>
                     </span>
                     <input type="checkbox" role="switch" id="use-for-all" checked>
                 </label>
 
-                <button type="button" class="button button-secondary add-frame" id="add-frame" aria-describedby="frame-help">+ Add a new frame</button>
-                <p class="frame-help" id="frame-help">Transparent PNG · up to 25 MB</p>
                 <input type="file" id="frame-input" class="visually-hidden" tabindex="-1" multiple accept="image/png,.png">
                 <p class="upload-status" id="frames-status" role="status" aria-live="polite"></p>
                 <div class="step-bar">
-                    <button type="button" class="button button-coral" id="frames-next" disabled>Next: pick photos</button>
+                    <p class="next-hint" id="frames-hint"></p>
+                    <button type="button" class="button button-coral" id="frames-next" aria-describedby="frames-hint" disabled>Next: pick photos</button>
                 </div>
             </div>
         </section>

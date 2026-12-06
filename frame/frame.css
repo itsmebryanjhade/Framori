@@ -298,39 +298,83 @@
     }
 }
 
+/* ---- Frames step ---- */
+
+/* the see-through checkerboard of How it works step 1: the frame's middle must be clear */
+.frames-drop,
+.frame-thumb {
+    background: repeating-conic-gradient(#e7e1d8 0% 25%, #fffdf9 0% 50%) 0 0 / 18px 18px;
+}
+
+.frames-drop {
+    display: grid;
+    justify-items: center;
+    gap: 10px;
+    padding: clamp(40px, 8vw, 72px) 20px;
+    border: 1.5px dashed var(--line-strong);
+    border-radius: 4px 18px;
+    text-align: center;
+    transition: border-color 180ms ease;
+}
+
+.frames-drop .frame-help {
+    margin: 0;
+    padding: 2px 10px;
+    border-radius: 999px;
+    color: var(--ink-soft);
+    background: var(--paper);
+}
+
+.frames-drop.dragover,
+.photos-drop.dragover {
+    border-color: var(--coral);
+}
+
+.frame-help {
+    margin: 8px 3px 0;
+    color: var(--muted);
+    font-size: 0.82rem;
+}
+
+/* the drop hint is for screens with a mouse */
+@media (hover: none) {
+    .drop-hint {
+        display: none;
+    }
+}
+
+/* a grid of tiles: 2 across on phones, 3 on tablets, 4 on laptops */
 .saved-frames {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
     margin: 0 0 16px;
     padding: 0;
     list-style: none;
 }
 
 .frame-card {
-    display: flex;
+    position: relative;
     min-width: 0;
-    overflow: hidden;
-    border: 1.5px solid var(--line);
-    border-radius: var(--radius-sm);
+    border-radius: 14px;
     background: var(--white);
-    transition: border-color 180ms ease, box-shadow 180ms ease;
+    box-shadow: inset 0 0 0 1px var(--line);
+    transition: box-shadow 180ms ease, transform 180ms ease;
 }
 
+/* frames and selection are lines: a coral ring */
 .frame-card.is-selected {
-    border-color: var(--coral-dark);
-    box-shadow: 0 0 0 3px var(--coral-soft);
+    box-shadow: inset 0 0 0 2px var(--coral);
 }
 
 .frame-pick {
     display: flex;
-    flex: 1;
-    min-width: 0;
-    min-height: 76px;
-    align-items: center;
-    gap: 12px;
-    padding: 10px 12px;
+    width: 100%;
+    flex-direction: column;
+    gap: 10px;
+    padding: 10px 10px 12px;
     border: 0;
+    border-radius: 14px;
     color: inherit;
     background: transparent;
     cursor: pointer;
@@ -338,19 +382,11 @@
 }
 
 .frame-thumb {
-    flex: 0 0 auto;
-    width: 56px;
-    height: 56px;
-    border-radius: 8px;
+    display: block;
+    width: 100%;
+    aspect-ratio: 4 / 5;
+    border-radius: 3px 12px;
     object-fit: contain;
-    background-color: #eeebe5;
-    background-image:
-        linear-gradient(45deg, #ddd8cf 25%, transparent 25%),
-        linear-gradient(-45deg, #ddd8cf 25%, transparent 25%),
-        linear-gradient(45deg, transparent 75%, #ddd8cf 75%),
-        linear-gradient(-45deg, transparent 75%, #ddd8cf 75%);
-    background-size: 12px 12px;
-    background-position: 0 0, 0 6px, 6px -6px, -6px 0;
 }
 
 .frame-info {
@@ -362,7 +398,8 @@
 
 .frame-name {
     overflow: hidden;
-    font-size: 0.92rem;
+    font-size: 0.9rem;
+    font-weight: 600;
     text-overflow: ellipsis;
     white-space: nowrap;
 }
@@ -376,29 +413,60 @@
     display: none;
     color: var(--coral-dark);
     font-size: 0.78rem;
-    font-weight: 700;
+    font-weight: 600;
 }
 
 .saved-frames.is-split .frame-use {
     display: block;
 }
 
-.frame-delete {
+/* a small check on the picked frame */
+.frame-card.is-selected::after {
+    position: absolute;
+    top: 16px;
+    left: 16px;
     display: grid;
-    flex: 0 0 auto;
+    width: 24px;
+    height: 24px;
     place-items: center;
-    width: 48px;
+    border-radius: 50%;
+    content: "";
+    background: var(--coral) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23172033' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 12.5 4 4 8-9'/%3E%3C/svg%3E") center / 14px no-repeat;
+    box-shadow: 0 0 0 2px var(--white);
+    pointer-events: none;
+}
+
+.frame-delete {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    display: grid;
+    width: 36px;
+    height: 36px;
+    place-items: center;
     padding: 0;
-    border: 0;
-    border-left: 1px solid var(--line);
-    color: var(--muted);
-    background: transparent;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    color: var(--ink-soft);
+    background: rgba(255, 253, 249, 0.94);
     cursor: pointer;
+    transition: opacity 150ms ease, color 150ms ease;
 }
 
 .frame-delete:hover {
     color: var(--danger);
-    background: var(--danger-soft);
+}
+
+/* with a mouse, delete shows on hover or focus; on touch it is always there */
+@media (hover: hover) {
+    .frame-delete {
+        opacity: 0;
+    }
+
+    .frame-card:hover .frame-delete,
+    .frame-card:focus-within .frame-delete {
+        opacity: 1;
+    }
 }
 
 .frame-delete svg {
@@ -411,14 +479,39 @@
     stroke-linejoin: round;
 }
 
-.frames-empty {
-    grid-column: 1 / -1;
-    padding: 18px;
+.frame-add {
+    display: flex;
+}
+
+.frame-add-button {
+    display: flex;
+    width: 100%;
+    min-height: 140px;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
     border: 1.5px dashed var(--line-strong);
-    border-radius: var(--radius-sm);
-    color: var(--muted);
-    font-size: 0.88rem;
-    text-align: center;
+    border-radius: 14px;
+    color: var(--ink-soft);
+    background: transparent;
+    cursor: pointer;
+    font-weight: 600;
+    transition: border-color 150ms ease, color 150ms ease;
+}
+
+.frame-add-button:not(:disabled):hover {
+    border-color: var(--coral);
+    color: var(--ink);
+}
+
+.frame-add-button:disabled {
+    cursor: progress;
+    opacity: 0.5;
+}
+
+.frame-add-button span {
+    font-size: 1.3rem;
+    line-height: 1;
 }
 
 .switch-row {
@@ -441,12 +534,13 @@
 }
 
 .switch-row strong {
-    font-size: 0.9rem;
+    font-size: 0.92rem;
+    font-weight: 600;
 }
 
 .switch-row small {
     color: var(--ink-soft);
-    font-size: 0.78rem;
+    font-size: 0.8rem;
 }
 
 .switch-row input {
@@ -484,19 +578,33 @@
     transform: translateX(18px);
 }
 
-.add-frame {
-    width: 100%;
-}
-
-.frame-help {
-    margin: 8px 3px 0;
+/* why Next is off, beside it */
+.next-hint {
+    margin: 0;
     color: var(--muted);
-    font-size: 0.79rem;
+    font-size: 0.86rem;
 }
 
-@media (max-width: 760px) {
+.next-hint:empty {
+    display: none;
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .frame-card:hover {
+        transform: translateY(-2px);
+    }
+}
+
+@media (max-width: 980px) {
     .saved-frames {
-        grid-template-columns: 1fr;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 520px) {
+    .saved-frames {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
     }
 }
 
@@ -512,11 +620,6 @@
     background: #fbfaf7;
     text-align: center;
     transition: border-color 180ms ease, background 180ms ease;
-}
-
-.photos-drop.dragover {
-    border-color: var(--coral);
-    background: var(--coral-soft);
 }
 
 .choose-photos {
@@ -1051,10 +1154,6 @@ progress::-moz-progress-bar {
 }
 
 @media (max-width: 760px) {
-    .drop-hint {
-        display: none;
-    }
-
     .editor-body {
         grid-template-columns: 1fr;
     }

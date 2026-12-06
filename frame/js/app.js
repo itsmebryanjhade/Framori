@@ -1,4 +1,4 @@
-import { orientationOf, shapeLabel, frameIdFor, selectionReady, missingOrientations } from './frames.js';
+import { orientationOf, shapeLabel, frameIdFor, selectionReady, missingOrientations, framesNextHint } from './frames.js';
 import { detectPlatform, finishOptions, actionLabel, runShare } from './platform.js';
 import { STEPS, createStepper } from './steps.js';
 import { openFrameStore } from './frame-store.js';
@@ -16,10 +16,15 @@ const inappBanner = document.getElementById('inapp-banner');
 const savedFramesList = document.getElementById('saved-frames');
 const frameCardTemplate = document.getElementById('frame-card-template');
 const useForAll = document.getElementById('use-for-all');
+const useForAllRow = document.getElementById('use-for-all-row');
+const framesDrop = document.getElementById('frames-drop');
 const addFrameButton = document.getElementById('add-frame');
+const addFrameTile = document.getElementById('add-frame-tile');
+const addFrameItem = addFrameTile.closest('li'); // kept as the grid's last tile on every render
 const frameInput = document.getElementById('frame-input');
 const framesStatus = document.getElementById('frames-status');
 const framesNext = document.getElementById('frames-next');
+const framesHint = document.getElementById('frames-hint');
 const photosDrop = document.getElementById('photos-drop');
 const choosePhotos = document.getElementById('choose-photos');
 const photoInput = document.getElementById('photo-input');
@@ -127,6 +132,21 @@ function closeDialogs() {
 
 const stepper = createStepper({ history, target: window, onStep: showStep, onOverlayClose: closeDialogs });
 
+// Files dropped on an area go through the same path as its file picker.
+function dropZone(element, onFiles) {
+    element.addEventListener('dragover', event => {
+        event.preventDefault();
+        element.classList.add('dragover');
+    });
+    element.addEventListener('dragleave', () => element.classList.remove('dragover'));
+    element.addEventListener('drop', event => {
+        event.preventDefault();
+        element.classList.remove('dragover');
+        const files = [...event.dataTransfer.files];
+        if (files.length) onFiles(files);
+    });
+}
+
 // ---- Frames step ----
 
 function setFramesStatus(message = '', type = '') {
@@ -152,7 +172,7 @@ function frameCard(frame) {
     card.querySelector('.frame-thumb').src = thumbUrls.get(frame.id);
     card.querySelector('.frame-name').textContent = frame.name;
     card.querySelector('.frame-meta').textContent = `${shapeLabel(frame.width, frame.height)} · ${usedLabel(frame.lastUsed)}`;
-    card.querySelector('.frame-use').textContent = `Use for ${frame.orientation}`;
+    card.querySelector('.frame-use').textContent = `For ${frame.orientation} photos`;
     card.querySelector('.frame-pick').addEventListener('click', () => pickFrame(frame));
     const deleteButton = card.querySelector('.frame-delete');
     deleteButton.setAttribute('aria-label', `Delete ${frame.name}`);
@@ -160,14 +180,12 @@ function frameCard(frame) {
     return card;
 }
 
+// No frames: the big add area. With frames: the grid, then the switch, which means nothing before.
 function renderFrames() {
-    savedFramesList.replaceChildren(...frames.map(frameCard));
-    if (!frames.length) {
-        const empty = document.createElement('li');
-        empty.className = 'frames-empty';
-        empty.textContent = 'No saved frames yet. Add your transparent PNG frame to start.';
-        savedFramesList.append(empty);
-    }
+    savedFramesList.replaceChildren(...frames.map(frameCard), addFrameItem);
+    framesDrop.hidden = frames.length > 0;
+    savedFramesList.hidden = !frames.length;
+    useForAllRow.hidden = !frames.length;
     updateFrameSelection();
 }
 
@@ -180,6 +198,7 @@ function updateFrameSelection() {
         card.querySelector('.frame-pick').setAttribute('aria-pressed', String(selected));
     }
     framesNext.disabled = !selectionReady(selection);
+    framesHint.textContent = framesNextHint(frames.length, selection);
     batch.markChanged(); // a frame change can change every photo
 }
 
@@ -253,13 +272,23 @@ async function saveFrame(file, size) {
     };
 }
 
+let addingFrames = false;
+
+// Both ways to add a frame are off while frames load or are checked, so a second tap can't start a second check.
+function setAddingFrames(on) {
+    addingFrames = on;
+    addFrameButton.disabled = on;
+    addFrameTile.disabled = on;
+}
+
 async function addFrames(files) {
+    if (addingFrames) return; // a drop during a check; the buttons are already off
     const pngs = files.filter(isPng);
     if (!pngs.length) {
         setFramesStatus('Please choose a transparent PNG frame.', 'error');
         return;
     }
-    addFrameButton.disabled = true;
+    setAddingFrames(true);
     setFramesStatus('Checking frame files...');
     const notes = files.filter(file => !isPng(file)).map(file => `${file.name} was skipped because it is not a PNG.`);
     let skipped = notes.length;
@@ -286,7 +315,7 @@ async function addFrames(files) {
         notes.push(`${frame.orientation === 'portrait' ? 'Portrait' : 'Landscape'} frame added: ${file.name}.`);
     }
 
-    addFrameButton.disabled = false;
+    setAddingFrames(false);
     renderFrames();
     setFramesStatus(notes.join(' '), skipped ? 'warning' : '');
 }
@@ -302,7 +331,7 @@ function goToPhotos() {
 }
 
 async function loadSavedFrames() {
-    addFrameButton.disabled = true;
+    setAddingFrames(true);
     store = await openFrameStore();
     if (store) {
         try {
@@ -314,7 +343,7 @@ async function loadSavedFrames() {
         storeWorks = false;
     }
     selection.allId ??= frames[0]?.id ?? null;
-    addFrameButton.disabled = false;
+    setAddingFrames(false);
     renderFrames();
     setFramesStatus();
 }
@@ -322,6 +351,8 @@ async function loadSavedFrames() {
 function initFramesStep() {
     useForAll.addEventListener('change', () => setUseForAll(useForAll.checked));
     addFrameButton.addEventListener('click', () => frameInput.click());
+    addFrameTile.addEventListener('click', () => frameInput.click());
+    dropZone(framesDrop, addFrames);
     frameInput.addEventListener('change', () => {
         const files = [...frameInput.files];
         frameInput.value = '';
@@ -412,17 +443,7 @@ function initPhotosStep() {
         photoInput.value = '';
         if (files.length) addPhotos(files);
     });
-    photosDrop.addEventListener('dragover', event => {
-        event.preventDefault();
-        photosDrop.classList.add('dragover');
-    });
-    photosDrop.addEventListener('dragleave', () => photosDrop.classList.remove('dragover'));
-    photosDrop.addEventListener('drop', event => {
-        event.preventDefault();
-        photosDrop.classList.remove('dragover');
-        const files = [...event.dataTransfer.files];
-        if (files.length) addPhotos(files);
-    });
+    dropZone(photosDrop, addPhotos);
     photosNext.addEventListener('click', () => stepper.go('review'));
 }
 
