@@ -227,6 +227,7 @@ function setUseForAll(on) {
 }
 
 function deleteFrame(frame) {
+    if (!confirm(`Delete ${frame.name} from this device?`)) return;
     const index = frames.indexOf(frame);
     frames.splice(index, 1);
     URL.revokeObjectURL(thumbUrls.get(frame.id));
@@ -570,7 +571,6 @@ async function prepare() {
     if (preparing) return;
     const token = batch.beginPrepare();
     preparedFiles = []; // let the old files go before rendering new ones
-    clearDoneStack();
     setPreparing(true);
     setStatus(reviewStatus, 'Preparing… please wait');
     const { files, failures } = await prepareBatch([...photos], frameFor, readSettings(), (done, total) => {
@@ -585,7 +585,7 @@ async function prepare() {
         return;
     }
     preparedFiles = files;
-    showDoneStack(files);
+    showDoneStack();
     batch.markPrepared(token);
     doneTitle.textContent = `${plural(files.length, 'photo')} ready`;
     setStatus(doneStatus, failNote, failures.length ? 'warning' : '');
@@ -637,18 +637,14 @@ async function finish(action) {
 }
 
 // The Done screen's stack: the first three framed photos, offset like the logo's photo and frame.
-function clearDoneStack() {
-    for (const image of doneStack.querySelectorAll('img')) URL.revokeObjectURL(image.src);
-    doneStack.replaceChildren();
-}
-
-function showDoneStack(files) {
-    clearDoneStack();
-    doneStack.append(...files.slice(0, 3).map(file => {
-        const image = document.createElement('img');
-        image.alt = '';
-        image.src = URL.createObjectURL(file);
-        return image;
+// Copies of the first review previews: decoding full-size outputs here could run a phone out of memory.
+function showDoneStack() {
+    doneStack.replaceChildren(...[...reviewGrid.querySelectorAll('canvas')].slice(0, 3).map(preview => {
+        const copy = document.createElement('canvas');
+        copy.width = preview.width;
+        copy.height = preview.height;
+        copy.getContext('2d').drawImage(preview, 0, 0);
+        return copy;
     }));
 }
 
@@ -656,7 +652,6 @@ function clearPhotos() {
     for (const photo of photos) photo.preview.close();
     photos.length = 0;
     preparedFiles = [];
-    clearDoneStack();
     reviewNote = '';
     setStatus(photosStatus, '');
     batch.markChanged();

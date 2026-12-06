@@ -91,3 +91,23 @@ test('the crop editor is titled for the job and its buttons match the tool', asy
   for (const id of ['rotate-left', 'rotate-right']) assert.ok(classesOf(html, id).includes('button-secondary'), id);
   assert.ok(classesOf(html, 'apply-edit').includes('button-coral'));
 });
+
+test('final review: a stray tap cannot delete a frame', async () => {
+  const app = await page('frame/js/app.js');
+  const css = await page('frame/frame.css');
+  assert.match(app, /function deleteFrame\(frame\) \{\s*if \(!confirm\(/, 'delete asks first');
+  assert.match(css, /@media \(hover: none\) \{\s*\.frame-delete \{\s*width: 44px;\s*height: 44px;/, '44px target on touch');
+});
+
+test('final review: the crop editor fits a phone held sideways', async () => {
+  const css = await page('frame/frame.css');
+  const short = css.slice(css.lastIndexOf('@media (max-height: 480px)')); // after the editor's base rules, so it wins
+  assert.match(short.slice(0, short.indexOf('\n}')), /\.editor-footer p[\s\S]*#editor-canvas/);
+});
+
+test('final review: the done stack copies the small review previews', async () => {
+  const app = await page('frame/js/app.js');
+  assert.match(app, /function showDoneStack\(\) \{[\s\S]*?reviewGrid\.querySelectorAll\('canvas'\)/);
+  assert.doesNotMatch(app, /clearDoneStack/);
+  assert.match(await page('frame/frame.css'), /\.done-stack canvas \{/);
+});

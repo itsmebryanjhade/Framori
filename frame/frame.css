@@ -453,6 +453,14 @@
     transition: opacity 150ms ease, color 150ms ease;
 }
 
+/* a touch screen gets a full-size target */
+@media (hover: none) {
+    .frame-delete {
+        width: 44px;
+        height: 44px;
+    }
+}
+
 .frame-delete:hover {
     color: var(--danger);
 }
@@ -706,7 +714,7 @@
     margin: 8px auto 24px;
 }
 
-.done-stack img {
+.done-stack canvas {
     position: absolute;
     bottom: 0;
     left: 0;
@@ -718,16 +726,16 @@
     box-shadow: 0 12px 28px rgba(23, 32, 51, 0.16);
 }
 
-.done-stack img:nth-child(1) {
+.done-stack canvas:nth-child(1) {
     z-index: 3;
 }
 
-.done-stack img:nth-child(2) {
+.done-stack canvas:nth-child(2) {
     z-index: 2;
     transform: translate(18px, -16px);
 }
 
-.done-stack img:nth-child(3) {
+.done-stack canvas:nth-child(3) {
     z-index: 1;
     transform: translate(36px, -32px);
 }
@@ -1473,5 +1481,32 @@ progress::-moz-progress-bar {
 
     .editor-footer .button {
         width: 100%;
+    }
+}
+
+/* a phone on its side: a smaller stage and slimmer bars, so the whole photo shows while cropping */
+@media (max-height: 480px) {
+    .photo-editor .editor-header,
+    .photo-editor .editor-footer {
+        padding-block: 10px;
+    }
+
+    .editor-footer p,
+    .editor-stage p {
+        display: none;
+    }
+
+    .editor-body,
+    .editor-stage {
+        padding: 10px;
+    }
+
+    /* the stage keeps its own height instead of stretching to the controls column */
+    .editor-body {
+        align-items: start;
+    }
+
+    #editor-canvas {
+        max-height: clamp(120px, calc(100dvh - 220px), 520px);
     }
 }
