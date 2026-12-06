@@ -45,3 +45,16 @@ test('the photos screen is one drop area with a fan of prints and a quiet Back',
   const bar = photos.slice(photos.indexOf('class="step-bar"'));
   assert.ok(classesOf(bar, 'photos-back').includes('link-button'), 'Back is a quiet link in the bar');
 });
+
+test('review keeps the frame uncovered and puts the batch count in the bar', async () => {
+  const html = await page('frame/index.html');
+  const review = block(html, 'step-review');
+  assert.match(block(review, 'settings-btn', '</button>'), /<svg[\s\S]*<span class="settings-label">Settings<\/span>/);
+  assert.doesNotMatch(tagOf(html, 'prepare-progress'), /\shidden/);
+  const bar = review.slice(review.indexOf('class="step-bar"'));
+  assert.match(bar, /id="prepare-count"/);
+  assert.match(bar, /id="prepare-progress"/);
+  assert.match(block(review, 'review-grid', '</ul>'), /id="add-more"/);
+  const card = block(html, 'photo-card-template', '</template>');
+  assert.ok(card.indexOf('<canvas') < card.indexOf('class="photo-card-footer"'), 'name and buttons under the photo');
+});

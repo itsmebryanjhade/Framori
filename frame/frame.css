@@ -680,32 +680,6 @@
     color: #a15c00;
 }
 
-progress {
-    display: block;
-    width: 100%;
-    height: 8px;
-    margin: 0 0 12px;
-    overflow: hidden;
-    border: 0;
-    border-radius: 999px;
-    appearance: none;
-}
-
-progress::-webkit-progress-bar {
-    border-radius: 999px;
-    background: #ede9e3;
-}
-
-progress::-webkit-progress-value {
-    border-radius: 999px;
-    background: var(--coral);
-}
-
-progress::-moz-progress-bar {
-    border-radius: 999px;
-    background: var(--coral);
-}
-
 /* ---- Done step ---- */
 
 .finish-actions {
@@ -726,25 +700,6 @@ progress::-moz-progress-bar {
 
 .done-more .link-button {
     min-height: 44px;
-}
-
-/* ---- Review step ---- */
-
-.review-head {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: 16px;
-}
-
-.review-head .icon-button {
-    width: 44px;
-    height: 44px;
-    font-size: 1.3rem;
-}
-
-#review-status {
-    margin: 0 0 14px;
 }
 
 /* quiet actions: plain text links */
@@ -774,96 +729,107 @@ progress::-moz-progress-bar {
     margin-right: auto;
 }
 
+/* ---- Review step ---- */
+
+.review-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+.settings-button {
+    flex: 0 0 auto;
+    min-height: 44px;
+    padding: 8px 14px;
+    gap: 8px;
+    font-weight: 600;
+}
+
+.settings-button svg {
+    width: 18px;
+    height: 18px;
+}
+
+#review-status {
+    margin: 0 0 14px;
+}
+
+/* 2 across on phones, 3 on tablets, 4 on laptops */
 #review-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     align-items: start;
-    gap: 15px;
-    margin: 0 0 18px;
+    gap: 16px;
+    margin: 0 0 8px;
     padding: 0;
     list-style: none;
 }
 
+/* a print on paper: the name and buttons sit under the photo, so the frame's design is never covered */
 .preview-item {
     position: relative;
-    width: 100%;
-    margin: 0;
-    overflow: hidden;
-    border: 4px solid var(--white);
+    min-width: 0;
+    padding: 8px 8px 0;
     border-radius: 14px;
-    background: #eae5de;
-    box-shadow: var(--shadow-sm);
-    transition: border-color 180ms ease, box-shadow 180ms ease, transform 180ms ease;
-}
-
-.preview-item.is-missing-template {
-    border-color: #f6c66f;
-}
-
-.preview-item:hover {
-    transform: translateY(-2px);
+    background: var(--white);
+    box-shadow: inset 0 0 0 1px var(--line), 0 6px 18px rgba(23, 32, 51, 0.06);
+    transition: transform 180ms ease;
 }
 
 .preview-item canvas {
     display: block;
     width: 100%;
     height: auto;
+    border-radius: 3px 12px;
     cursor: pointer;
+}
+
+.preview-item.is-missing-template {
+    box-shadow: inset 0 0 0 2px var(--amber), 0 6px 18px rgba(23, 32, 51, 0.06);
 }
 
 .preview-item.is-missing-template canvas {
     cursor: default;
 }
 
+/* the brand's warning: amber, on its own warm ground (7.1:1) */
 .preview-warning {
-    position: absolute;
-    right: 8px;
-    bottom: 52px;
-    left: 8px;
-    margin: 0;
+    margin: 8px 0 0;
     padding: 6px 8px;
-    border-radius: 7px;
-    color: var(--white);
-    background: rgba(135, 74, 0, 0.92);
-    font-size: 0.7rem;
-    font-weight: 700;
+    border-radius: 8px;
+    color: #7a4500;
+    background: #fff3dc;
+    font-size: 0.76rem;
+    font-weight: 600;
     text-align: center;
 }
 
 .orientation-badge {
     position: absolute;
-    top: 8px;
-    right: 8px;
-    padding: 4px 8px;
+    top: 14px;
+    right: 14px;
+    padding: 3px 8px;
     border-radius: 999px;
     color: var(--white);
     background: rgba(23, 32, 51, 0.82);
-    font-size: 0.66rem;
-    font-weight: 700;
-    backdrop-filter: blur(5px);
+    font-size: 0.7rem;
+    font-weight: 600;
 }
 
 .photo-card-footer {
-    position: absolute;
-    z-index: 2;
-    right: 0;
-    bottom: 0;
-    left: 0;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 8px;
-    min-height: 48px;
-    padding: 8px 9px 8px 11px;
-    color: var(--white);
-    background: linear-gradient(180deg, transparent, rgba(14, 20, 32, 0.9) 42%);
+    gap: 6px;
+    padding: 4px 0 4px 4px;
 }
 
 .photo-card-name {
     min-width: 0;
     overflow: hidden;
-    font-size: 0.68rem;
-    font-weight: 700;
+    font-size: 0.8rem;
+    font-weight: 600;
     text-overflow: ellipsis;
     white-space: nowrap;
 }
@@ -871,25 +837,28 @@ progress::-moz-progress-bar {
 .photo-card-actions {
     display: flex;
     flex: 0 0 auto;
-    gap: 5px;
 }
 
 .photo-action {
     display: grid;
+    width: 40px;
+    height: 40px;
     place-items: center;
-    width: 29px;
-    height: 29px;
     padding: 0;
-    border: 1px solid rgba(255, 255, 255, 0.3);
-    border-radius: 8px;
-    color: var(--white);
-    background: rgba(255, 255, 255, 0.13);
+    border: 0;
+    border-radius: 10px;
+    color: var(--ink-soft);
+    background: transparent;
     cursor: pointer;
-    backdrop-filter: blur(5px);
 }
 
 .photo-action:not(:disabled):hover {
-    background: rgba(255, 255, 255, 0.27);
+    color: var(--ink);
+    background: var(--canvas);
+}
+
+.photo-remove:not(:disabled):hover {
+    color: var(--danger);
 }
 
 .photo-action:disabled {
@@ -901,8 +870,8 @@ progress::-moz-progress-bar {
 .icon-button svg,
 .editor-button-row svg,
 .editor-stage p svg {
-    width: 16px;
-    height: 16px;
+    width: 18px;
+    height: 18px;
     fill: none;
     stroke: currentColor;
     stroke-width: 1.9;
@@ -910,8 +879,108 @@ progress::-moz-progress-bar {
     stroke-linejoin: round;
 }
 
-.add-more {
-    width: 100%;
+/* the add tile takes its row's height, whatever the frame's shape */
+.photo-add {
+    display: flex;
+    align-self: stretch;
+}
+
+.photo-add .frame-add-button {
+    min-height: 120px;
+}
+
+/* the bar: a thin line that fills while preparing, the count beside it, then Prepare */
+.prepare-meter {
+    display: flex;
+    flex: 1 1 240px;
+    min-width: 0;
+    align-items: center;
+    gap: 12px;
+}
+
+.prepare-count {
+    flex: 0 0 auto;
+    color: var(--ink-soft);
+    font-size: 0.88rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+
+progress {
+    display: block;
+    flex: 1 1 auto;
+    min-width: 60px;
+    height: 4px;
+    overflow: hidden;
+    border: 0;
+    border-radius: 999px;
+    background: var(--line);
+    appearance: none;
+}
+
+progress::-webkit-progress-bar {
+    border-radius: 999px;
+    background: var(--line);
+}
+
+progress::-webkit-progress-value {
+    border-radius: 999px;
+    background: var(--coral);
+    transition: width 200ms ease;
+}
+
+progress::-moz-progress-bar {
+    border-radius: 999px;
+    background: var(--coral);
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .preview-item:hover {
+        transform: translateY(-2px);
+    }
+}
+
+@media (max-width: 980px) {
+    #review-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 520px) {
+    #review-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+    }
+
+    .settings-button {
+        width: 44px;
+        padding: 0;
+    }
+
+    .settings-label {
+        display: none;
+    }
+
+    /* small cards: the name on its own line, then two thumb-sized buttons */
+    .photo-card-footer {
+        flex-wrap: wrap;
+        padding: 6px 0 4px;
+    }
+
+    .photo-card-name {
+        flex: 1 0 100%;
+        padding: 0 4px;
+    }
+
+    .photo-card-actions {
+        flex: 1 0 100%;
+    }
+
+    .photo-action {
+        flex: 1;
+        width: auto;
+        height: 44px;
+    }
 }
 
 /* ---- Editor and settings dialogs ---- */
@@ -1222,43 +1291,6 @@ progress::-moz-progress-bar {
 }
 
 @media (max-width: 520px) {
-    #review-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 10px;
-    }
-
-    /* small cards: the warning and name bar sit under the preview instead of over it */
-    .preview-item {
-        min-width: 0;
-    }
-
-    .preview-warning {
-        position: static;
-        border-radius: 0;
-    }
-
-    .photo-card-footer {
-        position: static;
-        flex-wrap: wrap;
-        padding: 6px;
-        background: var(--ink);
-    }
-
-    .photo-card-name {
-        flex: 1 0 100%;
-        padding: 0 3px;
-    }
-
-    .photo-card-actions {
-        flex: 1 0 100%;
-    }
-
-    .photo-action {
-        flex: 1;
-        width: auto;
-        height: 44px;
-    }
-
     .icon-button,
     .segmented-control button,
     .editor-button-row button,

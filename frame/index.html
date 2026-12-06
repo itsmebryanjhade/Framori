@@ -89,13 +89,20 @@
                         <h2 id="review-title" tabindex="-1">Review &amp; save</h2>
                         <p class="step-lead">Tap a photo to fix its crop.</p>
                     </div>
-                    <button type="button" class="icon-button" id="settings-btn" aria-label="Output settings" aria-haspopup="dialog"><span aria-hidden="true">⚙︎</span></button>
+                    <button type="button" class="button button-secondary settings-button" id="settings-btn" aria-label="Output settings" aria-haspopup="dialog">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9m4 0h3M4 17h3m4 0h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>
+                        <span class="settings-label">Settings</span>
+                    </button>
                 </div>
                 <p class="upload-status" id="review-status" role="status" aria-live="polite"></p>
-                <ul id="review-grid" aria-label="Your photos"></ul>
-                <button type="button" class="button button-secondary add-more" id="add-more">+ Add more photos</button>
+                <ul id="review-grid" aria-label="Your photos">
+                    <li class="photo-add"><button type="button" class="frame-add-button" id="add-more"><span aria-hidden="true">+</span> Add photos</button></li>
+                </ul>
                 <div class="step-bar">
-                    <progress id="prepare-progress" max="1" value="0" aria-label="Preparing photos" hidden></progress>
+                    <div class="prepare-meter">
+                        <progress id="prepare-progress" max="1" value="0" aria-label="Preparing photos"></progress>
+                        <span class="prepare-count" id="prepare-count"></span>
+                    </div>
                     <button type="button" class="button button-coral" id="prepare-btn" disabled>Prepare photos</button>
                 </div>
             </div>

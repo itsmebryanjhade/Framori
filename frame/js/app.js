@@ -34,8 +34,10 @@ const reviewGrid = document.getElementById('review-grid');
 const reviewStatus = document.getElementById('review-status');
 const photoCardTemplate = document.getElementById('photo-card-template');
 const addMore = document.getElementById('add-more');
+const addMoreItem = addMore.closest('li'); // kept as the grid's last tile on every render
 const prepareBtn = document.getElementById('prepare-btn');
 const prepareProgress = document.getElementById('prepare-progress');
+const prepareCount = document.getElementById('prepare-count');
 const settingsBtn = document.getElementById('settings-btn');
 const settingsDialog = document.getElementById('settings-dialog');
 const exportResolution = document.getElementById('export-resolution');
@@ -485,7 +487,9 @@ function photoCard(photo) {
     const warning = card.querySelector('.preview-warning');
     warning.hidden = hasFrame;
     warning.textContent = `Needs a ${photo.orientation} frame`;
-    card.querySelector('.orientation-badge').textContent = photo.orientation === 'portrait' ? 'Portrait' : 'Landscape';
+    const badge = card.querySelector('.orientation-badge');
+    badge.textContent = photo.orientation === 'portrait' ? 'Portrait' : 'Landscape';
+    badge.hidden = selection.mode !== 'split'; // the shape only matters when the two shapes use different frames
     const nameLabel = card.querySelector('.photo-card-name');
     nameLabel.textContent = name;
     nameLabel.title = name;
@@ -506,7 +510,7 @@ function photoCard(photo) {
 async function renderReview() {
     const [portrait, landscape] = await Promise.all(['portrait', 'landscape'].map(o => frameImage(selectedFrame(o))));
     shownFrameImages = { portrait, landscape };
-    reviewGrid.replaceChildren(...photos.map(photoCard));
+    reviewGrid.replaceChildren(...photos.map(photoCard), addMoreItem);
     updateReviewStatus();
 }
 
@@ -532,6 +536,7 @@ function updateReviewStatus() {
 
     prepareBtn.disabled = loadingPhotos || !photos.length || blocked > 0;
     prepareBtn.textContent = `Prepare ${plural(photos.length, 'photo')}`;
+    prepareCount.textContent = plural(photos.length, 'photo');
 }
 
 function removePhoto(photo, card) {
@@ -557,8 +562,7 @@ async function frameFor(item) {
 function setPreparing(on) {
     preparing = on;
     prepareBtn.disabled = on;
-    prepareProgress.hidden = !on;
-    prepareProgress.value = 0;
+    prepareProgress.value = 0; // the line stays in the bar, empty at rest
     for (const element of [reviewGrid, addMore, settingsBtn]) element.inert = on;
 }
 
@@ -576,10 +580,10 @@ async function prepare() {
     };
     const { files, failures } = await prepareBatch([...photos], frameFor, settings, (done, total) => {
         prepareProgress.value = done / total;
-        prepareBtn.textContent = `Preparing ${done} of ${total}…`;
+        prepareCount.textContent = `Preparing ${done} of ${total}…`;
     });
     setPreparing(false);
-    prepareBtn.textContent = `Prepare ${plural(photos.length, 'photo')}`;
+    prepareCount.textContent = plural(photos.length, 'photo');
     const failNote = failures.length ? `${failures.length} couldn't be framed: ${failures.join(', ')}.` : '';
     if (!files.length) {
         setStatus(reviewStatus, failNote, 'error');
