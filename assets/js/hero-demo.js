@@ -18,6 +18,36 @@ export function framedShare(framed, total) {
   return total > 0 ? Math.min(1, framed / total) : 0;
 }
 
+// How far the window has come flat, from 0 to 1: tilted while it only peeks (until it is peek + 40px into
+// the screen), flat once its middle reaches the middle of the screen. top and height are its layout box,
+// which its own tilt never moves.
+export function tiltProgress(y, top, height, vh, peek) {
+  const from = top - vh + peek + 40;
+  const to = top - vh + (vh + height) / 2;
+  return to > from ? Math.min(1, Math.max(0, (y - from) / (to - from))) : 1;
+}
+
+// The window lies back like a laptop lid and comes flat as the page scrolls, from one scroll read a frame
+// written to --tilt-p (as the close does): CSS scroll timelines time a moving subject by its own transform
+// in WebKit (bugs.webkit.org 285990), and Safari before 26 has none, so every engine gets this one path.
+export function startTilt(hero, shell) {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  let frame = 0;
+  let shown = -1;
+  const paint = () => {
+    frame = 0;
+    let top = 0;
+    for (let el = shell; el; el = el.offsetParent) top += el.offsetTop;
+    const peek = parseFloat(getComputedStyle(hero).getPropertyValue('--peek')) || 0;
+    const p = tiltProgress(window.scrollY, top, shell.offsetHeight, window.innerHeight, peek);
+    if (p !== shown) shell.style.setProperty('--tilt-p', (shown = p).toFixed(4));
+  };
+  const queue = () => { if (!frame) frame = requestAnimationFrame(paint); };
+  window.addEventListener('scroll', queue, { passive: true });
+  window.addEventListener('resize', queue);
+  paint();
+}
+
 export function startHeroDemo(root) {
   const win = root.querySelector('.demo-window');
   const statuses = root.querySelectorAll('.demo-status-text'); // the bar's, and the phone foot's
@@ -82,4 +112,6 @@ export function startHeroDemo(root) {
 if (typeof document !== 'undefined') {
   const root = document.querySelector('[data-hero-demo]');
   if (root) startHeroDemo(root);
+  const shell = root?.querySelector('.demo-shell');
+  if (shell) startTilt(root.closest('.hero'), shell);
 }

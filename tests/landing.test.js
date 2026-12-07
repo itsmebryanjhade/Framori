@@ -161,3 +161,69 @@ test('on phones the hero and the closing words share the 20px side margin', asyn
   assert.match(css, /@media \(max-width: 520px\) \{[\s\S]*?\.wrap \{\s*width: calc\(100% - 40px\);/, 'hero: 20px each side');
   assert.match(css, /\.close-stage,\s*\.is-live \.close-stage \{\s*padding-inline: 20px;/, 'closing: 20px each side, also while the scene plays');
 });
+
+test('on load, coral viewfinder corners draw in around the headline once, and never when the entrance is skipped', async () => {
+  const css = await page('style.css');
+  assert.match(css, /\.hero h1 \{[^}]*position: relative;/);
+  const base = css.slice(css.indexOf('.hero h1::before {'), css.indexOf('}', css.indexOf('.hero h1::before {')));
+  assert.match(base, /var\(--coral\)/);
+  assert.match(base, /opacity: 0;/, 'invisible at rest: no script or a skipped entrance shows no corners');
+  assert.match(base, /pointer-events: none;/);
+  // only while motion.js plays the entrance: when its safety mark wins on a slow connection it adds
+  // .is-entered seconds later without .is-entering, and no corners may draw round words already read
+  const play = css.match(/@media \(prefers-reduced-motion: no-preference\) \{\s*(\/\*[\s\S]*?\*\/\s*)?\.hero\.is-entering:not\(\.is-still\) h1::before \{[^}]*animation: hero-viewfinder (\d+)ms/);
+  assert.ok(play, 'the corners play under .is-entering only');
+  assert.ok(Number(play[2]) <= 1100, `done before motion.js takes .is-entering away (1150ms at the soonest), got ${play[2]}ms`);
+  assert.match(css, /@keyframes hero-viewfinder \{/);
+});
+
+test('how it works plays each step as its panel comes into the screen, on every engine, done once the panel is wholly on screen', async () => {
+  const css = await page('style.css');
+  const html = await page('index.html');
+  // no CSS scroll timeline: Safari before 26 has none, and every iPhone browser is Safari underneath,
+  // so the steps are placed straight from --entry, which assets/js/scroll-steps.js writes (0 to 1)
+  assert.doesNotMatch(css, /view-timeline: --how|@keyframes how-(frame-in|fan-spread|drop)/);
+  assert.equal((html.match(/<div class="how-visual"[^>]* data-entry/g) || []).length, 3, 'each picture panel reports its entry');
+  const rule = (sel) => { const at = css.lastIndexOf(`\n${sel} {`); return at < 0 ? '' : css.slice(at, css.indexOf('}', at)); };
+  // a step rests where it always stood when nothing writes --entry: no script, reduced motion
+  const frame = rule('.how-frame img');
+  assert.match(frame, /--step: clamp\(0, var\(--entry, 1\) \/ 0\.7, 1\);/, 'the frame slides over the first 70% of the entry');
+  const slide = Number(frame.match(/translateY\(calc\(-(\d+)% \*/)?.[1]);
+  assert.ok(slide > 0 && slide <= 60, `part of the frame always shows in its tile, got -${slide}%`);
+  assert.match(rule('.how-fan img:nth-child(1)'), /--step: clamp\(0, \(var\(--entry, 1\) - 0\.15\) \/ 0\.7, 1\);[\s\S]*translateX\(calc\(-1 \* var\(--fan-x\) \* var\(--open\)\)\)/, 'the fan opens from a stack to where it always rested');
+  assert.match(rule('.how-fan img:nth-child(2)'), /translateX\(calc\(var\(--fan-x\) \* var\(--open\)\)\)/);
+  // the smallest phones tuck the fan in by its spread alone, so it still opens there
+  assert.match(css, /@media \(max-width: 359px\) \{\s*\.how-fan \{\s*--fan-x: 9%;\s*--fan-r: 6deg;/);
+  assert.doesNotMatch(css, /translateX\(-9%\) rotate\(-6deg\)/);
+  const drop = rule('.how-result img + img');
+  assert.match(drop, /--step: clamp\(0, \(var\(--entry, 1\) - 0\.3\) \/ 0\.7, 1\);/);
+  assert.match(drop, /scale\(calc\(1\.1 - 0\.13 \* min\(1, var\(--step\) \/ 0\.7\) \+ 0\.03 \* max\(0, \(var\(--step\) - 0\.7\) \/ 0\.3\)\)\)/, 'drops from 110%, dips to 0.97, settles, as in the close');
+});
+
+test('the privacy window rises onto its stack as the stack comes into the screen, on every engine, its words never hidden', async () => {
+  const css = await page('style.css');
+  const html = await page('index.html');
+  assert.doesNotMatch(css, /view-timeline: --privacy|@keyframes privacy-rise/);
+  assert.match(html, /<div class="privacy-stack" data-entry>/);
+  const at = css.indexOf('\n.privacy-window {');
+  const win = css.slice(at, css.indexOf('}', at));
+  assert.match(win, /--step: clamp\(0, var\(--entry, 1\) \/ 0\.9, 1\);/, 'done by 90% of the entry');
+  assert.match(win, /transform: translateY\(calc\(56px \* \(1 - var\(--step\)\)\)\) scale\(calc\(0\.97 \+ 0\.03 \* var\(--step\)\)\);/);
+  assert.doesNotMatch(win, /opacity/, 'it rises, it never fades');
+});
+
+test('one scroll read a frame writes each panel\'s entry, and nothing under reduced motion', async () => {
+  const { entryProgress } = await import('../assets/js/scroll-steps.js');
+  // a panel whose layout top is at 1000, 200 tall, on an 800px screen
+  assert.equal(entryProgress(200, 1000, 200, 800), 0, 'its top at the foot of the screen');
+  assert.equal(entryProgress(300, 1000, 200, 800), 0.5);
+  assert.equal(entryProgress(400, 1000, 200, 800), 1, 'wholly on screen');
+  assert.equal(entryProgress(0, 1000, 200, 800), 0, 'still below');
+  assert.equal(entryProgress(5000, 1000, 200, 800), 1, 'scrolled past: rests');
+  assert.equal(entryProgress(300, 1000, 0, 800), 1, 'no height: at rest, never NaN');
+  const js = await page('assets/js/scroll-steps.js');
+  assert.match(js, /prefers-reduced-motion: reduce/);
+  assert.match(js, /addEventListener\('scroll', [^,]+, \{ passive: true \}\)/);
+  assert.match(js, /setProperty\('--entry'/);
+  assert.match(await page('index.html'), /<script type="module" src="assets\/js\/scroll-steps\.js"><\/script>/);
+});

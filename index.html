@@ -33,12 +33,78 @@
     <link rel="preload" href="assets/fonts/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="style.css">
     <link rel="stylesheet" href="assets/motion/motion.css">
-    <script>document.documentElement.classList.add('m-enter');setTimeout(()=>document.documentElement.classList.add('m-enter-done'),700)</script>
+    <style id="splash-style">
+        /* every load: the logo's own story (the photo, the frame dropping onto it, the dot), then the page.
+           Inline, so it needs no file of its own; shown only when the boot script below adds html.m-splash */
+        .splash { display: none; }
+        html.m-splash .splash { display: grid; place-content: center; justify-items: center; gap: 16px; position: fixed; inset: 0; z-index: 1000; background: #f7f3ed; transition: opacity 250ms ease-out; }
+        html.m-splash-out .splash { opacity: 0; pointer-events: none; }
+        /* the hero waits under it as motion.css would hold it (data-enter="off" lets motion.js pass it by): words hidden, the window at .98 */
+        html.m-splash .hero[data-enter="off"] .hero-copy { opacity: 0; }
+        html.m-splash .hero[data-enter="off"] .hero-stage { scale: .98; }
+        .splash-mark { width: 96px; height: 96px; border-radius: 28px 28px 28px 10px; background: #172033; box-shadow: 0 18px 40px rgba(23, 32, 51, 0.22); animation: splash-rise 300ms cubic-bezier(.22, 1, .36, 1) both; }
+        .splash-mark svg { display: block; width: 100%; height: 100%; }
+        .splash-mark path, .splash-mark circle { transform-box: fill-box; transform-origin: center; }
+        .splash-photo { fill: #7c5cff; animation: splash-fade 230ms 120ms ease-out both; }
+        .splash-frame { fill: none; stroke: #f76f52; stroke-width: 5; stroke-linejoin: round; animation: splash-drop 300ms 250ms cubic-bezier(.22, 1, .36, 1) both; }
+        .splash-dot { fill: #7ce3c5; animation: splash-pop 150ms 500ms ease-out both; }
+        .splash-word { color: #172033; font: 800 1.5rem/1 "Instrument Sans", "Segoe UI Variable", ui-sans-serif, system-ui, sans-serif; letter-spacing: -0.03em; animation: splash-rise 300ms 300ms cubic-bezier(.22, 1, .36, 1) both; }
+        @keyframes splash-rise { from { opacity: 0; transform: translateY(8px) scale(.96); } }
+        @keyframes splash-fade { from { opacity: 0; } }
+        @keyframes splash-drop { from { opacity: 0; transform: translateY(-14px); } }
+        @keyframes splash-pop { from { opacity: 0; transform: scale(0); } }
+        @media (prefers-reduced-motion: reduce) { html.m-splash .splash { display: none; } }
+    </style>
+    <script id="splash-boot">
+        (() => {
+            const html = document.documentElement;
+            html.classList.add('m-enter');
+            // the hero entrance's safety mark: its words are never held longer than this after the page shows
+            const mark = () => setTimeout(() => html.classList.add('m-enter-done'), 700);
+            // every load, refreshes too; the boot runs once the head CSS is in: past 1.5 s the 2.5 s cap would cut the mark off part way
+            if (performance.now() >= 1500 || matchMedia('(prefers-reduced-motion: reduce)').matches) return mark();
+            html.classList.add('m-splash');
+            const started = performance.now();
+            let lifted = false, parsed = false, fonts = false, motionRan = false;
+            // a module script's load event fires right after it ran: from then on only refresh() enters the hero
+            document.addEventListener('load', (e) => { if (e?.target?.matches?.('script[src$="motion/motion.js"]')) motionRan = true; }, true);
+            // motion.js (a module) runs after the page is parsed: until the splash lifts it finds no hero to enter
+            document.addEventListener('readystatechange', () => {
+                if (document.readyState !== 'interactive' || lifted) return;
+                document.querySelector('.hero[data-enter]')?.setAttribute('data-enter', 'off');
+            });
+            const lift = () => {
+                if (lifted) return;
+                lifted = true;
+                html.classList.add('m-splash-out');
+                setTimeout(() => {
+                    html.classList.remove('m-splash', 'm-splash-out');
+                    document.querySelector('.splash')?.remove();
+                    const hero = document.querySelector('.hero[data-enter="off"]');
+                    hero?.setAttribute('data-enter', '');
+                    mark();
+                    // motion.js has run (its script loaded, or DOMContentLoaded passed): ask it to enter the hero now;
+                    // otherwise it is still on its way and enters the hero itself
+                    if (hero && motionRan) import('./assets/motion/motion.js').then((m) => m.refresh()).catch(() => {});
+                }, 250);
+            };
+            const ready = () => { if (parsed && fonts) setTimeout(lift, Math.max(0, 650 - (performance.now() - started))); };
+            document.addEventListener('DOMContentLoaded', () => { parsed = motionRan = true; ready(); });
+            (document.fonts?.ready ?? Promise.resolve()).then(() => { fonts = true; ready(); });
+            setTimeout(lift, Math.max(0, 2500 - performance.now()));   // whatever is still loading, the page shows by 2.5 s
+        })();
+    </script>
     <script type="module" src="assets/motion/motion.js"></script>
     <script type="module" src="assets/js/hero-demo.js"></script>
     <script type="module" src="assets/js/close-scene.js"></script>
+    <script type="module" src="assets/js/scroll-steps.js"></script>
+    <script type="module" src="assets/js/fade-in.js"></script>
 </head>
 <body class="landing">
+    <div class="splash" aria-hidden="true">
+        <span class="splash-mark"><svg viewBox="0 0 64 64"><path class="splash-photo" d="M14 17h27a6 6 0 0 1 6 6v23H20a6 6 0 0 1-6-6Z"/><path class="splash-frame" d="M23 12h27v23a6 6 0 0 1-6 6H17V18a6 6 0 0 1 6-6Z"/><circle class="splash-dot" cx="43" cy="19" r="3"/></svg></span>
+        <span class="splash-word">Framori</span>
+    </div>
     <a class="skip-link" href="#how-it-works">Skip to how it works</a>
 
     <header class="site-header">
@@ -123,7 +189,7 @@
                     <span class="step-num">1</span>
                     <h3>Add your frame</h3>
                     <p>Your org&#39;s PNG frame, with a see-through middle. Add it once and Framori remembers it on this phone.</p>
-                    <div class="how-visual">
+                    <div class="how-visual" data-entry>
                         <div class="how-frame"><img src="assets/example/example-frame.svg" alt="An org frame on a see-through background: the logo at the top, the event name at the foot, the middle left clear" width="1080" height="1350" loading="lazy"></div>
                     </div>
                 </li>
@@ -131,7 +197,7 @@
                     <span class="step-num">2</span>
                     <h3>Choose your photos</h3>
                     <p>Pick up to 100 from your gallery. Each one gets your frame, sized to fit.</p>
-                    <div class="how-visual" aria-hidden="true">
+                    <div class="how-visual" aria-hidden="true" data-entry>
                         <div class="how-fan">
                             <img src="assets/photos/u-concert.webp" alt="" width="480" height="600" loading="lazy">
                             <img src="assets/photos/u-hats.webp" alt="" width="480" height="600" loading="lazy">
@@ -143,7 +209,7 @@
                     <span class="step-num">3</span>
                     <h3>Save or share</h3>
                     <p>Save to your gallery, send to Messenger, or download a ZIP on a laptop.</p>
-                    <div class="how-visual">
+                    <div class="how-visual" data-entry>
                         <div class="how-result">
                             <img src="assets/photos/u-pyramid.webp" alt="The same photo with the frame on it, ready to post" width="480" height="600" loading="lazy">
                             <img src="assets/example/example-frame.svg" alt="" width="1080" height="1350" loading="lazy">
@@ -160,7 +226,7 @@
                     <p>There&#39;s no account to make and no server your photos go to. Close the tab and they&#39;re gone from Framori.</p>
                     <a class="privacy-link" href="https://github.com/codebyjhade/Framori/blob/main/PRIVACY.md" target="_blank" rel="noreferrer">Read the privacy notes <span aria-hidden="true">&rarr;</span></a>
                 </div>
-                <div class="privacy-stack">
+                <div class="privacy-stack" data-entry>
                 <div class="demo-window privacy-window">
                     <div class="demo-bar">
                         <span class="demo-brand"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 64 64"><path class="mark-back" d="M14 17h27a6 6 0 0 1 6 6v23H20a6 6 0 0 1-6-6Z"/><path class="mark-front" d="M23 12h27v23a6 6 0 0 1-6 6H17V18a6 6 0 0 1 6-6Z"/><circle cx="43" cy="19" r="3"/></svg></span>What Framori keeps</span>

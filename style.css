@@ -450,6 +450,74 @@ html {
     line-height: 1.02;
     letter-spacing: -0.035em;
     text-wrap: balance;
+    position: relative;
+}
+
+/* on load, a viewfinder's four coral corners draw in round the words, close onto them like a frame
+   landing, then clear (motion.js marks the entrance .is-entering; .is-still when skipped) */
+.hero h1::before {
+    --arm: clamp(14px, 0.32em, 30px);
+    --line: 2px;
+    position: absolute;
+    /* the box is wider than its balanced lines (two lines are about 9.7em): the corners hug the words */
+    inset: -0.3em auto;
+    left: 50%;
+    width: min(100% + 0.8em, 10.6em);
+    translate: -50% 0;
+    background:
+        linear-gradient(var(--coral) 0 0) left top / var(--arm) var(--line),
+        linear-gradient(var(--coral) 0 0) left top / var(--line) var(--arm),
+        linear-gradient(var(--coral) 0 0) right top / var(--arm) var(--line),
+        linear-gradient(var(--coral) 0 0) right top / var(--line) var(--arm),
+        linear-gradient(var(--coral) 0 0) left bottom / var(--arm) var(--line),
+        linear-gradient(var(--coral) 0 0) left bottom / var(--line) var(--arm),
+        linear-gradient(var(--coral) 0 0) right bottom / var(--arm) var(--line),
+        linear-gradient(var(--coral) 0 0) right bottom / var(--line) var(--arm);
+    background-repeat: no-repeat;
+    opacity: 0;
+    pointer-events: none;
+    content: "";
+}
+
+/* below 397px the two lines (9.7em at the 2.3rem floor, 357px) no longer fit the 20px margins, so it
+   sets on three shorter lines, about 7.1em. shortcut: tied to this headline's words; re-measure if they change */
+@media (max-width: 396px) {
+    .hero h1::before {
+        width: min(100% + 0.8em, 7.9em);
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    /* only while motion.js plays the entrance (.is-entering, 1150ms at the least), so it ends before the
+       class goes; when the safety mark wins on a slow connection there is no .is-entering and no corners */
+    .hero.is-entering:not(.is-still) h1::before {
+        animation: hero-viewfinder 1100ms cubic-bezier(.22, 1, .36, 1) both;
+    }
+}
+
+@keyframes hero-viewfinder {
+    0% {
+        opacity: 1;
+        scale: 1.08;
+        background-size: 0 var(--line), var(--line) 0, 0 var(--line), var(--line) 0, 0 var(--line), var(--line) 0, 0 var(--line), var(--line) 0;
+    }
+
+    35% {
+        background-size: var(--arm) var(--line), var(--line) var(--arm), var(--arm) var(--line), var(--line) var(--arm), var(--arm) var(--line), var(--line) var(--arm), var(--arm) var(--line), var(--line) var(--arm);
+    }
+
+    55% {
+        scale: 1;
+    }
+
+    75% {
+        opacity: 1;
+    }
+
+    100% {
+        opacity: 0;
+        scale: 1;
+    }
 }
 
 .hero-lead {
@@ -537,18 +605,21 @@ html {
     width: min(100%, 1000px);
     margin: 0 auto;
     transform-origin: 50% 0;
+    /* the window lies back like a laptop lid and comes flat as the page scrolls: hero-demo.js writes how
+       far, from 0 (tilted) to 1 (flat), on every engine; without it the window simply sits flat */
+    --tilt-p: 1;
+    transform: translateY(calc(40px * (1 - var(--tilt-p)))) rotateX(calc(var(--tilt) * (1 - var(--tilt-p)))) scale(calc(0.86 + 0.14 * var(--tilt-p)));
 }
 
-/* the window lies back like a laptop lid and comes flat as the page scrolls; elsewhere it simply sits flat */
+@media (prefers-reduced-motion: no-preference) {
+    /* the script is on (the head line set m-enter): tilted from the first paint, as the page loads, so nothing jumps */
+    html.m-enter .demo-shell {
+        --tilt-p: 0;
+    }
+}
+
 @supports (animation-timeline: scroll()) {
     @media (prefers-reduced-motion: no-preference) {
-        /* timed by the window's own place on screen: fully tilted where it first peeks, flat once its middle reaches the screen's middle */
-        .demo-shell {
-            animation: hero-tilt linear both;
-            animation-timeline: view();
-            animation-range: entry calc(var(--peek) + 40px) cover 50%;
-        }
-
         /* the prints drift apart and fade as the window rises */
         .hero-wall img {
             animation: hero-wall-drift linear both;
@@ -569,15 +640,6 @@ html {
     }
 }
 
-@keyframes hero-tilt {
-    from {
-        transform: translateY(40px) rotateX(var(--tilt)) scale(0.86);
-    }
-
-    to {
-        transform: none;
-    }
-}
 
 .demo-window {
     overflow: hidden;
@@ -1152,12 +1214,39 @@ html {
     object-fit: fill;
 }
 
+/* each step's picture plays its step as its panel comes into the screen, and back on the way up: the
+   frame slides into its tile, the photos fan out from a stack, the frame drops onto the photo as in the
+   close. assets/js/scroll-steps.js writes the panel's --entry (0 to 1, on every engine); each step runs
+   over its own stretch of it (--step) and is done once the panel is wholly on screen. With nothing written
+   (no script, reduced motion) --entry is 1: every picture rests where it always stood */
+.how-frame img {
+    --step: clamp(0, var(--entry, 1) / 0.7, 1);
+    transform: translateY(calc(-60% * (1 - var(--step)) * (1 - var(--step))));
+}
+
+/* the fan opens with an ease-out (1 - (1 - step)^2) to its spread */
+.how-fan {
+    --fan-x: 16%;
+    --fan-r: 7deg;
+}
+
 .how-fan img:nth-child(1) {
-    transform: translateX(-16%) rotate(-7deg) scale(0.86);
+    --step: clamp(0, (var(--entry, 1) - 0.15) / 0.7, 1);
+    --open: calc(1 - (1 - var(--step)) * (1 - var(--step)));
+    transform: translateX(calc(-1 * var(--fan-x) * var(--open))) rotate(calc(-1 * var(--fan-r) * var(--open))) scale(calc(1 - 0.14 * var(--open)));
 }
 
 .how-fan img:nth-child(2) {
-    transform: translateX(16%) rotate(7deg) scale(0.86);
+    --step: clamp(0, (var(--entry, 1) - 0.15) / 0.7, 1);
+    --open: calc(1 - (1 - var(--step)) * (1 - var(--step)));
+    transform: translateX(calc(var(--fan-x) * var(--open))) rotate(calc(var(--fan-r) * var(--open))) scale(calc(1 - 0.14 * var(--open)));
+}
+
+/* down to 0.97 by 70% of its stretch, fading in, then settles to 1 */
+.how-result img + img {
+    --step: clamp(0, (var(--entry, 1) - 0.3) / 0.7, 1);
+    opacity: min(1, var(--step) / 0.7);
+    transform: scale(calc(1.1 - 0.13 * min(1, var(--step) / 0.7) + 0.03 * max(0, (var(--step) - 0.7) / 0.3)));
 }
 
 /* narrower than a laptop: one column, the heading on the cards' left line */
@@ -1205,12 +1294,9 @@ html {
 
 /* the smallest phones: the side photos tuck in closer, the front photo keeps its size */
 @media (max-width: 359px) {
-    .how-fan img:nth-child(1) {
-        transform: translateX(-9%) rotate(-6deg) scale(0.86);
-    }
-
-    .how-fan img:nth-child(2) {
-        transform: translateX(9%) rotate(6deg) scale(0.86);
+    .how-fan {
+        --fan-x: 9%;
+        --fan-r: 6deg;
     }
 }
 
@@ -1589,10 +1675,14 @@ html {
 }
 
 /* the window: the live demo's window, saying plainly what Framori keeps */
+/* the window rises onto the card behind it as the stack comes into the screen (it never fades: its words
+   always read) and settles by 90% of the entry; scroll-steps.js writes --entry, and with nothing written it stands */
 .privacy-window {
     position: relative;
     color: var(--ink);
     box-shadow: 0 30px 60px rgba(5, 9, 18, 0.35);
+    --step: clamp(0, var(--entry, 1) / 0.9, 1);
+    transform: translateY(calc(56px * (1 - var(--step)))) scale(calc(0.97 + 0.03 * var(--step)));
 }
 
 .privacy-window .demo-bar {
